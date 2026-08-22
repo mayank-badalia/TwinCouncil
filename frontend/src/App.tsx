@@ -411,7 +411,9 @@ export function App() {
               </span>
               <button className="ghost tiny" onClick={() => setSheet(null)}>✕ Close</button>
             </div>
-            <div style={{ padding: 18 }}>
+            {/* Keyed on the sheet name so switching panels while the sheet is
+                already open cross-fades instead of snapping. */}
+            <div className="sheet-content" key={sheet} style={{ padding: 18 }}>
               {sheet === 'story' && <Story incidentId={selectedIncident} onRefresh={refresh} />}
               {sheet === 'evidence' && (
                 <IncidentWorkspace incidentId={selectedIncident} onRefresh={refresh} />

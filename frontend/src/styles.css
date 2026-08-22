@@ -133,6 +133,7 @@ a { color: var(--accent); }
   width: 38px; height: 38px; padding: 0;
   background: transparent; border: none; border-radius: 9px;
   color: #7d8aa3; display: grid; place-items: center; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
 }
 .rail button:hover { background: var(--rail-2); color: #cbd5e1; }
 .rail button.active { background: var(--accent); color: #fff; }
@@ -309,6 +310,7 @@ header.top .spacer { flex: 1; }
   border-left: 1px solid var(--border);
   display: flex; flex-direction: column;
   min-height: 0;
+  animation: panel-in .22s ease-out both;
 }
 .insp-head { padding: 14px 16px 0; border-bottom: 1px solid var(--border); }
 .insp-body { flex: 1; overflow-y: auto; padding: 14px 16px 20px; min-height: 0; }
@@ -350,21 +352,28 @@ header.top .spacer { flex: 1; }
   padding: 10px 18px 12px;
 }
 .tl-track { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; }
+/* Stacked explicitly. The global `button` rule sets display:inline-flex, which
+   made the pip and its caption share a row and let the circle be squeezed into
+   an ellipse — hence the column direction and the no-shrink pip below. */
 .tl-node {
-  flex: 0 0 auto; width: 27px; text-align: center; cursor: pointer;
+  flex: 0 0 auto; width: 30px; cursor: pointer;
   border: none; background: none; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .tl-pip {
-  width: 22px; height: 22px; border-radius: 50%; margin: 0 auto;
+  width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%;
   display: grid; place-items: center;
-  font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: 10px; font-weight: 700; line-height: 1;
   border: 1.5px solid var(--border-2); color: var(--dim); background: var(--surface);
 }
 .tl-pip.done { background: var(--ok); border-color: var(--ok); color: #fff; }
 .tl-pip.running { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tl-pip.queued { border-color: var(--warn); color: var(--warn); border-style: dashed; }
 .tl-node.selected .tl-pip { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
-.tl-cap { font-size: 9px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tl-cap {
+  font-size: 9px; color: var(--dim); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ------------------------------------------------------- generic surfaces */
 
@@ -461,15 +470,39 @@ tr.selected td { background: var(--accent-soft); }
 .bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
 .bar > div { height: 100%; background: var(--accent); }
 
+/* The backdrop fades and the panel rises. Both were appearing instantly, which
+   read as a page swap rather than a panel opening over the canvas — the sheet
+   has to look like it came from somewhere. */
 .sheet {
   position: fixed; inset: 0; z-index: 60;
   background: rgba(15, 23, 42, .35);
   display: flex; align-items: flex-end; justify-content: center;
+  animation: sheet-fade .2s ease-out both;
 }
 .sheet-inner {
   background: var(--bg); width: 100%; max-height: 86vh;
   border-radius: 14px 14px 0 0; overflow-y: auto;
   box-shadow: var(--shadow-lg);
+  /* Decelerating curve: quick to appear, settling at the end. */
+  animation: sheet-rise .3s cubic-bezier(.16, .84, .44, 1) both;
+}
+
+.sheet-content { animation: sheet-fade .22s ease-out both; }
+
+@keyframes sheet-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes sheet-rise {
+  from { transform: translateY(34px); opacity: 0 }
+  to   { transform: none; opacity: 1 }
+}
+@keyframes panel-in {
+  from { transform: translateX(22px); opacity: 0 }
+  to   { transform: none; opacity: 1 }
+}
+
+/* Motion is decoration here; nothing depends on it. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet-inner, .sheet-content, .inspector { animation: none; }
+  .wf-node, .rail button, .chip, button { transition: none; }
 }
 .sheet-head {
   position: sticky; top: 0; background: var(--surface);
