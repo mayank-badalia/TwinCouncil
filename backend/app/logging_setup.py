@@ -24,6 +24,7 @@ import time
 import uuid
 from datetime import UTC, datetime
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from rich.console import Console
 from rich.theme import Theme
@@ -84,9 +85,29 @@ _THEME = Theme(
 
 _console = Console(theme=_THEME, stderr=False, soft_wrap=True)
 
+# Events are stored with a UTC timestamp and displayed in the operator's local
+# zone. Storing local time would make the ledger ambiguous across a DST change;
+# displaying UTC would make an operator do arithmetic during an incident.
+try:
+    DISPLAY_TZ = ZoneInfo(settings.display_timezone)
+except Exception:
+    DISPLAY_TZ = UTC
+
+
+def to_display_time(value: datetime | str) -> datetime:
+    """Convert a stored UTC timestamp into the configured display zone."""
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=UTC)
+    return value.astimezone(DISPLAY_TZ)
+
 # One log file per process start. The filename carries the start time so that
 # successive improvement runs stay side by side and comparable.
-_RUN_ID = f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{os.getpid()}"
+_RUN_ID = (
+    f"{datetime.now(UTC).astimezone(DISPLAY_TZ).strftime('%Y%m%d-%H%M%S')}"
+    f"-{os.getpid()}"
+)
 _LOG_FILE = settings.run_log_path / f"run-{_RUN_ID}.jsonl"
 
 # Terminal writes and file appends are serialised: Celery workers and the API
@@ -152,7 +173,8 @@ def _format_terminal(event: dict[str, Any]) -> str:
     scope = f"{actor}"
     if incident:
         scope = f"{incident} · {actor}"
-    line = f"{event['ts'][11:23]}  {prefix} {scope:<34} {event['message']}"
+    local = to_display_time(event["ts"])
+    line = f"{local:%H:%M:%S}.{local.microsecond // 1000:03d}  {prefix} {scope:<34} {event['message']}"
 
     # Payloads are summarised inline; the full object is always in the JSONL.
     data = event.get("data") or {}
@@ -191,9 +213,14 @@ def log_event(
     Returns:
         The event dict, so callers can attach its id to an audit record.
     """
+    now_utc = datetime.now(UTC)
     event = {
         "event_id": uuid.uuid4().hex,
-        "ts": datetime.now(UTC).isoformat(),
+        # `ts` stays UTC for storage and ordering; `ts_local` is what the UI
+        # renders, so the browser never has to guess the operator's zone.
+        "ts": now_utc.isoformat(),
+        "ts_local": now_utc.astimezone(DISPLAY_TZ).isoformat(),
+        "tz": settings.display_timezone,
         "run_id": _RUN_ID,
         "kind": kind,
         "actor": actor,
@@ -308,6 +335,11 @@ def configure_stdlib_logging() -> None:
         level=getattr(logging, settings.log_level.upper(), logging.INFO),
         format="%(asctime)s  %(levelname)-7s %(name)s  %(message)s",
         datefmt="%H:%M:%S",
+    )
+    # Third-party libraries format their own timestamps; point them at the
+    # display zone too so the terminal does not mix two clocks.
+    logging.Formatter.converter = lambda *args: (
+        datetime.now(DISPLAY_TZ).timetuple()
     )
     for noisy in ("httpx", "httpcore", "neo4j", "urllib3", "chromadb"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

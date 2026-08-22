@@ -81,7 +81,7 @@ flowchart TB
         PG[(PostgreSQL<br/>authoritative state + ledger)]
         NEO[(Neo4j<br/>relationships)]
         RED[(Redis<br/>events + deadlines)]
-        CHR[(Chroma<br/>semantic memory)]
+        CHR[(Chroma<br/>provisioned, not wired)]
         CHAIN[(Hardhat<br/>hash anchors)]
     end
 
@@ -104,7 +104,7 @@ place and correct in another.
 | **PostgreSQL** | Authoritative operational state, incidents, plans, the hash-chained ledger | Relationship traversal |
 | **Neo4j** | Supplier → component → PO → production relationships, certification filters | Being written to directly; it is always a projection rebuilt from PostgreSQL |
 | **Redis** | The live event stream, watched-assumption deadlines, Celery brokerage | Anything that must survive a flush |
-| **Chroma** | Semantic retrieval over past incidents and supplier messages | Facts an agent may act on |
+| **Chroma** | Nothing today — the container runs but no feature reads or writes it. Reserved for retrieval over unstructured documents (contracts, certificates, past incident write-ups) once those enter the system | Facts an agent may act on |
 | **Hardhat chain** | Hashes of the incident snapshot, plan, approval and audit head | Any operational data at all |
 
 The chain deliberately stores no state. Its only job is making the four hashes

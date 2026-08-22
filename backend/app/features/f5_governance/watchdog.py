@@ -52,6 +52,13 @@ WATCH_QUEUE = "twincouncil:watches"
 # breach while it still matters, sparse enough not to burn the tool budget.
 DEFAULT_CHECK_INTERVAL_SECONDS = 900
 
+# An incident may only be replanned this many times before it escalates to a
+# human instead. Without a cap the watchdog re-triggers on the same standing
+# breach on every sweep — observed running to 54 replans on one incident,
+# because nothing ever marked the breach as acted upon. A recovery that has
+# failed five times is not going to be fixed by a sixth automatic attempt.
+MAX_REPLANS_PER_INCIDENT = 5
+
 
 def _redis() -> Any | None:
     """Connect to Redis for the deadline queue, degrading to database-only."""
@@ -427,6 +434,46 @@ def due_watches(limit: int = 50) -> list[str]:
         ).all())
 
 
+def _retire_watches(incident_id: str, *, reason: str) -> int:
+    """Close out an incident's watches so they cannot re-fire.
+
+    A breached watch left in place is re-detected on every sweep, which is how
+    one standing failure became fifty-four replans. The replacement plan
+    registers a fresh set when it executes.
+    """
+    from sqlalchemy import update as sql_update
+
+    with session_scope() as session:
+        result = session.execute(
+            sql_update(WatchRecord)
+            .where(
+                WatchRecord.incident_id == incident_id,
+                WatchRecord.status.in_((
+                    AssumptionStatus.PENDING.value,
+                    AssumptionStatus.HOLDING.value,
+                    AssumptionStatus.BREACHED.value,
+                )),
+            )
+            .values(status=AssumptionStatus.EXPIRED.value)
+        )
+        retired = int(result.rowcount or 0)
+
+    client = _redis()
+    if client is not None:
+        try:
+            client.delete(WATCH_QUEUE)
+        except Exception:
+            pass
+
+    if retired:
+        log_event(
+            "watchdog", "WatchdogAgent",
+            f"retired {retired} watch(es): {reason}",
+            incident_id=incident_id,
+        )
+    return retired
+
+
 def scope_replan(breach: dict[str, Any]) -> tuple[str, str]:
     """Decide which branch to reopen for a given breach.
 
@@ -470,6 +517,46 @@ def trigger_replan(breach: dict[str, Any]) -> dict[str, Any]:
         return {"incident_id": incident_id, "reopened": False,
                 "reason": "incident not found"}
 
+    if incident.replan_count >= MAX_REPLANS_PER_INCIDENT:
+        # Stop and escalate rather than looping. Retiring the watches is what
+        # actually breaks the cycle: a breach left in `breached` re-fires on
+        # every subsequent sweep.
+        _retire_watches(incident_id, reason="replan limit reached")
+        repo.save_incident(incident.model_copy(update={
+            "status": IncidentStatus.FAILED,
+            "current_risks": [
+                *incident.current_risks,
+                f"automatic recovery abandoned after {incident.replan_count} "
+                f"replans; escalated for human intervention",
+            ],
+        }))
+        ledger.append(
+            incident_id=incident_id, actor="ReplanningAgent",
+            action="replan_limit_reached", category="watchdog",
+            payload={
+                "replan_count": incident.replan_count,
+                "limit": MAX_REPLANS_PER_INCIDENT,
+                "breached_claim": breach.get("claim"),
+            },
+        )
+        log_event(
+            "watchdog", "ReplanningAgent",
+            f"ESCALATING — {incident.replan_count} replans without a stable "
+            f"recovery; a human needs to intervene",
+            incident_id=incident_id, level="error",
+        )
+        return {
+            "incident_id": incident_id, "reopened": False,
+            "escalated": True,
+            "reason": f"replan limit of {MAX_REPLANS_PER_INCIDENT} reached",
+            "replan_count": incident.replan_count,
+        }
+
+    # The breach has now been acted on. Retiring the watches stops the same
+    # standing breach from triggering a fresh replan on the next sweep; the
+    # replacement plan registers its own.
+    _retire_watches(incident_id, reason="superseded by replan")
+
     updated = repo.save_incident(incident.model_copy(update={
         "status": IncidentStatus.REPLANNING,
         "replan_count": incident.replan_count + 1,
@@ -504,11 +591,48 @@ def trigger_replan(breach: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# How long one sweep may hold the lock before another may start. Longer than a
+# sweep takes, short enough that a crashed worker frees it quickly.
+SWEEP_LOCK_SECONDS = 120
+
+
 def sweep(*, limit: int = 50) -> dict[str, Any]:
     """Check everything due and trigger replans for breaches.
 
     The watchdog's main loop, called by the Celery beat schedule or the API.
+
+    Only one sweep runs at a time. Two overlapping sweeps evaluate the same
+    watches and write the same rows, which produced a stream of serialization
+    conflicts and failed sweeps once the beat schedule and manual triggers
+    started overlapping.
     """
+    client = _redis()
+    lock = None
+    if client is not None:
+        try:
+            lock = client.set(
+                "twincouncil:sweep-lock", "1", nx=True, ex=SWEEP_LOCK_SECONDS
+            )
+            if not lock:
+                return {
+                    "checked": 0, "breaches": 0, "replans": [],
+                    "skipped": "another sweep is already running",
+                }
+        except Exception:
+            client = None
+
+    try:
+        return _sweep_inner(limit=limit)
+    finally:
+        if client is not None and lock:
+            try:
+                client.delete("twincouncil:sweep-lock")
+            except Exception:
+                pass
+
+
+def _sweep_inner(*, limit: int = 50) -> dict[str, Any]:
+    """The sweep body, run under the lock above."""
     ids = due_watches(limit=limit)
     checked = 0
     breaches: list[dict[str, Any]] = []

@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     run_log_dir: str = "./artifacts/logs"
 
+    # Timezone used for everything a human reads. Storage stays UTC — a
+    # database holding local times cannot be reasoned about across a DST
+    # boundary or a server move — so this affects display only.
+    display_timezone: str = "Asia/Kolkata"
+
     @property
     def run_log_path(self) -> Path:
         """Directory that receives the append-only JSONL run log."""

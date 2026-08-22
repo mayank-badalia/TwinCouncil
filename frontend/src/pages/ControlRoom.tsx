@@ -8,6 +8,12 @@ import { api, type IncidentSummary } from '../lib/api';
 const inr = (n: number) =>
   new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(n);
 
+const fmt = (n: number | null | undefined) =>
+  n == null ? '—' : new Intl.NumberFormat('en-IN').format(n);
+
+const pct = (used: number | null | undefined, limit: number | null | undefined) =>
+  used == null || !limit ? 0 : (used / limit) * 100;
+
 export function ControlRoom({
   incidents, selected, onSelect, onRefresh, health,
 }: {
@@ -19,6 +25,21 @@ export function ControlRoom({
 }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+
+  const reset = async () => {
+    setBusy(true); setNote(null);
+    try {
+      const result = await api.reset();
+      setNote(
+        `Sandbox restored: ${result.seeded.suppliers} suppliers, ` +
+        `${result.seeded.components} components, ${result.seeded.purchase_orders} ` +
+        `purchase orders. All incidents, plans and ledgers cleared.`,
+      );
+      onRefresh();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : 'reset failed');
+    } finally { setBusy(false); }
+  };
 
   const scan = async () => {
     setBusy(true); setNote(null);
@@ -38,10 +59,17 @@ export function ControlRoom({
     } finally { setBusy(false); }
   };
 
+  const quota = health?.llm?.usage?.quota?.tokens_limit_day
+    ? health.llm.usage.quota
+    : null;
+
   const open = incidents.filter(
     (i) => !['resolved', 'failed'].includes(i.status),
   );
   const valueAtRisk = open.reduce((sum, i) => sum + i.value_at_risk, 0);
+  // Zero hours with an open incident means the buffer is already gone: no plan
+  // can succeed, which looks like broken agents until you know why.
+  const exhausted = open.some((i) => i.hours_until_stockout <= 0);
 
   return (
     <div className="grid">
@@ -72,11 +100,23 @@ export function ControlRoom({
           <h3 style={{ margin: 0 }}>Incidents</h3>
           <span className="spacer" />
           <button className="primary" onClick={scan} disabled={busy}>
-            {busy ? 'Scanning…' : 'Run Sentinel scan'}
+            {busy ? 'Working…' : 'Run Sentinel scan'}
           </button>
           <button onClick={onRefresh}>Refresh</button>
+          <span className="spacer" />
+          <button className="danger" onClick={reset} disabled={busy}
+                  title="Restore the simulated supply chain to its starting state">
+            Reset sandbox
+          </button>
         </div>
         {note && <div className="small muted" style={{ marginBottom: 8 }}>{note}</div>}
+        {exhausted && (
+          <div className="small" style={{ color: 'var(--warn)', marginBottom: 8 }}>
+            Stock is exhausted, so every plan will be correctly rejected — there is
+            nothing left to plan with. This is accumulated demo state, not a fault.
+            Press <strong>Reset sandbox</strong> to restore the starting position.
+          </div>
+        )}
 
         <div className="table-wrap">
           <table>
@@ -154,6 +194,38 @@ export function ControlRoom({
             health.reliability_model.reason && (
             <div className="small muted" style={{ marginTop: 8 }}>
               Reliability: {health.reliability_model.reason}
+            </div>
+          )}
+
+          {quota && (
+            <div style={{ marginTop: 12, paddingTop: 12,
+                          borderTop: '1px solid var(--border)' }}>
+              <h3>Cerebras — this session vs available headroom</h3>
+              <div className="grid two">
+                <div>
+                  <div className="kv"><span>Calls this session</span>
+                    <span>{fmt(health.llm?.usage?.calls)}</span></div>
+                  <div className="kv"><span>Tokens this session</span>
+                    <span>{fmt((health.llm?.usage?.prompt_tokens ?? 0) +
+                      (health.llm?.usage?.completion_tokens ?? 0))}</span></div>
+                </div>
+                <div>
+                  <div className="kv"><span>Requests headroom</span>
+                    <span>{fmt(quota.requests_remaining)} / {fmt(quota.requests_limit_day)}</span></div>
+                  <div className="kv"><span>Tokens headroom</span>
+                    <span>{fmt(quota.tokens_remaining)} / {fmt(quota.tokens_limit_day)}</span></div>
+                  <div className="kv"><span>Tokens left this minute</span>
+                    <span>{fmt(quota.tokens_remaining_minute)}</span></div>
+                </div>
+              </div>
+              <div className="small muted" style={{ marginTop: 8 }}>
+                The session figures are exact counts of real calls. The headroom
+                figures come from Cerebras response headers and describe the
+                current rolling window, which refills continuously — they are not
+                a running daily total. With a {fmt(quota.tokens_limit_day)}-token
+                allowance, a full pipeline run is far under a thousandth of one
+                percent, which is why a provider dashboard still shows nothing.
+              </div>
             </div>
           )}
         </div>

@@ -120,6 +120,18 @@ class CerebrasClient:
         self.total_prompt_tokens = 0
         self.total_completion_tokens = 0
         self.total_calls = 0
+        # The provider's remaining-quota counters from the response headers.
+        #
+        # These are ROLLING-WINDOW allowances, not cumulative daily totals: a
+        # single call against an otherwise idle key reports one request and ten
+        # tokens "used", because the window refills continuously. Subtracting
+        # remaining from limit therefore does NOT give usage for the day, and
+        # presenting it that way would be actively misleading.
+        #
+        # So the headers are reported as what they are — headroom right now —
+        # and the authoritative answer to "what did this session consume" comes
+        # from the local cumulative counters, which are exact.
+        self.quota: dict[str, Any] = {}
 
     # -- public API ---------------------------------------------------------
 
@@ -302,12 +314,49 @@ class CerebrasClient:
         except Exception as exc:
             return False, str(exc)[:200]
 
-    def usage(self) -> dict[str, int]:
-        """Cumulative token and call counts for this process."""
+    def usage(self) -> dict[str, Any]:
+        """Cumulative token and call counts, plus the provider's own quota."""
         return {
             "calls": self.total_calls,
             "prompt_tokens": self.total_prompt_tokens,
             "completion_tokens": self.total_completion_tokens,
+            "quota": dict(self.quota),
+        }
+
+    def _capture_quota(self, headers: Any) -> None:
+        """Record the provider's remaining-quota headroom from a response.
+
+        Cerebras returns `x-ratelimit-*` headers on every call. They describe
+        the *current rolling window*, so they confirm a request was accepted
+        and show how much headroom is left — but they are not a running total
+        for the day and are not treated as one.
+        """
+        def as_int(name: str) -> int | None:
+            raw = headers.get(name)
+            try:
+                return int(raw) if raw is not None else None
+            except (TypeError, ValueError):
+                return None
+
+        requests_left = as_int("x-ratelimit-remaining-requests-day")
+        tokens_left = as_int("x-ratelimit-remaining-tokens-day")
+
+        if requests_left is None and tokens_left is None:
+            return
+
+        self.quota = {
+            "requests_limit_day": as_int("x-ratelimit-limit-requests-day"),
+            "requests_remaining": requests_left,
+            "tokens_limit_day": as_int("x-ratelimit-limit-tokens-day"),
+            "tokens_remaining": tokens_left,
+            "tokens_remaining_minute": as_int("x-ratelimit-remaining-tokens-minute"),
+            "requests_remaining_minute": as_int(
+                "x-ratelimit-remaining-requests-minute"
+            ),
+            "note": (
+                "rolling-window headroom reported by Cerebras, not cumulative "
+                "daily usage — the window refills continuously"
+            ),
         }
 
     # -- internals ----------------------------------------------------------
@@ -337,6 +386,7 @@ class CerebrasClient:
                 if response.status_code == 200:
                     body = response.json()
                     usage = body.get("usage") or {}
+                    self._capture_quota(response.headers)
                     self.total_calls += 1
                     self.total_prompt_tokens += usage.get("prompt_tokens", 0)
                     self.total_completion_tokens += usage.get("completion_tokens", 0)

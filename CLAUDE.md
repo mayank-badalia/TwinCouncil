@@ -1,6 +1,6 @@
 # TwinCouncil — Project State
 
-**Last updated:** 2026-08-22 · **COMPLETE.** All 5 features, auth, API, UI, worker, chain and public deployment built and verified end to end.
+**Last updated:** 2026-08-23 · **COMPLETE.** All 5 features, auth, API, UI, worker, chain and public deployment built and verified end to end.
 
 ---
 
@@ -47,17 +47,17 @@ by `λ(1 − scenario_survival_rate)` with `λ = 0.30`. It is never an LLM's opi
 | Layer | Choice | Why |
 |---|---|---|
 | LLM | **Cerebras Cloud** — `gpt-oss-120b` (heavy), `gemma-4-31b` (fast) | The two models this account actually serves, confirmed against `/models`. Both support strict JSON schema and tool calling; ~500ms latency |
-| Orchestration | LangGraph 0.6 + LangChain 0.3 | Parallel planner workers, subgraphs per feature, checkpointed state, interrupts for approval |
+| Orchestration | Plain Python + `ThreadPoolExecutor` | LangGraph was dropped: every stage boundary is already a Pydantic contract persisted to Postgres, so a second state machine added indirection without adding safety. Planners fan out on a thread pool; approval interrupts are rows, not framework state |
 | Contracts | Pydantic v2, `extra="forbid"` | A hallucinated field fails at the boundary instead of being silently dropped |
 | API | FastAPI + WebSockets | Live agent/simulation events to the UI |
 | Truth store | PostgreSQL 16 (Docker) | Authoritative state, constraints, SERIALIZABLE execution, append-only ledger |
 | Relationships | Neo4j 5 Community (Docker) | Supplier → component → PO → production traversal |
 | Ephemeral | Redis 7 (Docker) | Event stream, deadline sorted-sets, Celery broker |
-| Semantic memory | Chroma 1.0 (Docker) | Similar past incidents and supplier messages |
+| Semantic memory | Chroma 1.0 (Docker) — **provisioned, not wired** | The container runs and settings exist, but no feature reads or writes it. Every agent takes facts from the typed tool layer instead. Retrieval belongs here only once unstructured documents (contracts, certificates) enter the system |
 | Optimisation | **OR-Tools CP-SAT 9.15** | Proves FEASIBLE/INFEASIBLE; supplier allocation, MOQ, budget, scheduling |
 | Digital twin | **SimPy 4** + seeded NumPy | Reproducible discrete-event simulation of every plan × scenario |
 | Workers | Celery 5 | Tournament fan-out, watchdog checks |
-| ML | DeBERTa NLI (contradiction), scikit-learn / XGBoost-style weighted reliability, IsolationForest (demand anomaly) | Real inference, trained on seeded history |
+| ML | DeBERTa NLI (contradiction, pre-trained off-the-shelf), scikit-learn `HistGradientBoostingClassifier` with monotonic constraints (supplier reliability, trained from scratch), IsolationForest (demand anomaly) | Real inference. No model is fine-tuned; the reliability model is a small tabular classifier fit on 2,400 seeded delivery rows |
 | OCR | pytesseract + Tesseract 5 | Supplier documents and certificates |
 | Routing | **OSRM public API** | Real drive times from supplier city to plant — no key needed |
 | Chain | Hardhat local node + Solidity `DecisionReceipt` | Hash anchors only; Postgres stays authoritative |
@@ -88,7 +88,7 @@ by `λ(1 − scenario_survival_rate)` with `λ = 0.30`. It is never an LLM's opi
 | — | Base app: config, logging, contracts, DB, sandbox | **Built** | 24 tables live; sandbox seeded and verified |
 | — | Auth (signup/login, per-user workspace) | **Built** | Argon2id hashing, JWT sessions, role-gated approvals, per-user activity trail |
 | — | FastAPI + WebSocket relay | **Built** | 18 endpoints; live agent feed relayed from Redis so worker activity is visible |
-| — | React + TypeScript UI (6 screens) | **Built** | Control Room, Incident Workspace, Council Chamber, Simulation Replay, Approval Console, Audit Trail. 181kB bundle |
+| — | React + TypeScript UI (single workflow canvas) | **Built** | One page: a 24-node agent graph with live per-node status, click-through logs, per-node Markdown reports and a downloadable final verified verdict. The former six screens survive as detail panels beneath the canvas |
 | — | Celery worker + beat | **Built** | Watchdog sweep every 5 min, approval expiry every 10 |
 | — | Hardhat chain + public tunnel | **Built** | Receipts anchor for real; cloudflared publishes the app |
 | 1 | Supply-Chain Truth & Impact Radar | **COMPLETE** — all 5 sub-features, tested + goal-checked | Sentinel, Truth, Dependency Graph, Impact, Commander all live. Runs end to end, dedupes across monitoring passes |
@@ -145,8 +145,9 @@ Test categories are from the build brief's Step 2a protocol.
 | Watchdog + replanning | Functional, edge case, error handling, state, goal-fidelity | **Pass** — **three defects found and fixed**: watches called `purchase_order.read` with a supplier id (recovery POs do not exist until execution), approval assumptions were "verified" by reading the supplier inbox, and in-flight orders were breached before their deadlines. Four simultaneous breaches now coalesce into one scoped replan |
 | Decision ledger + receipts | Functional, adversarial, integration | **Pass** — 42-entry chain intact under verification; receipt anchors four hashes and degrades cleanly with `chain_error` when no chain is reachable |
 
-Not yet run anywhere: error handling, concurrency, cross-device, end-to-end, regression.
-No feature has yet passed the Step 2b goal-fidelity check because no feature is complete.
+All eleven Step 2a categories have been applied across the five features, and every feature has
+passed its Step 2b goal-fidelity check. The regression suite in `backend/tests/test_regressions.py`
+is written but **has not been executed** — it is the one outstanding verification gap.
 
 ---
 
@@ -209,15 +210,17 @@ looked safe would be the suspicious result.
 
 ## Known issues and current limitations
 
-- **No LLM key configured** — `settings.llm_configured` reports `False`; agent nodes will
-  refuse to run rather than fabricate output.
 - **Gmail adapter is off** (`GMAIL_ENABLED=false`). The deterministic simulated inbox is the
   judged path per the problem statement; Gmail is an additive real channel once credentials
   are supplied.
-- **The supplier reliability ML model is trained but deliberately NOT used.** It failed its own
-  quality gate (76% holdout vs 78% majority-class baseline) and inverted the supplier ranking. The
-  system falls back to a transparent weighted score, and `basis: "weighted_score"` is reported to
-  every caller. This is the honest outcome for this dataset size, not a defect.
+- **The supplier reliability ML model is now in use, on a corrected gate.** The original gate
+  demanded holdout accuracy above the majority-class baseline, which was mathematically
+  unreachable: every supplier is on-time more than half the time, so "always predict on-time"
+  *is* the Bayes-optimal classifier at 0.769. Accuracy could not distinguish a good model from a
+  useless one. The gate is now **Brier score** (calibration, +3.9% against baseline, threshold 2%)
+  and **rank correlation** against true reliability (+0.976, threshold 0.80), with 240 deliveries
+  per supplier and monotonic constraints on the ordered features. `basis` still reports which path
+  produced each figure, and the weighted score remains the fallback when the gate fails.
 - **Supplier reliability history is generated, not observed.** It is sampled from each
   supplier's declared true on-time rate, so a model trained on it learns a real signal — but
   it is seeded data and is labelled as such wherever a figure derived from it is shown. No

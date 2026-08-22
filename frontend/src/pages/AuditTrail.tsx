@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../lib/api';
+import { api, formatTimeMs } from '../lib/api';
 
 export function AuditTrail({ incidentId }: { incidentId: string | null }) {
   const [data, setData] = useState<any>(null);
@@ -80,7 +80,7 @@ export function AuditTrail({ incidentId }: { incidentId: string | null }) {
                   <td className="small"><strong>{e.action}</strong></td>
                   <td className="small muted">{e.category}</td>
                   <td className="mono small">{e.entry_hash.slice(0, 12)}</td>
-                  <td className="small muted">{e.recorded_at.slice(11, 19)}</td>
+                  <td className="small muted">{formatTimeMs(e.recorded_at)}</td>
                 </tr>
               ))}
             </tbody>

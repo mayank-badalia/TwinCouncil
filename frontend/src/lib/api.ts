@@ -37,6 +37,8 @@ export interface IncidentSummary {
 export interface LiveEvent {
   event_id: string;
   ts: string;
+  ts_local?: string;
+  tz?: string;
   kind: string;
   actor: string;
   level: string;
@@ -78,6 +80,46 @@ export interface WatchRow {
   deadline: string;
   next_check_at: string;
   breach_detected_at: string | null;
+}
+
+/** Display timezone for every timestamp a person reads. */
+export const DISPLAY_TZ = 'Asia/Kolkata';
+
+/**
+ * Format a stored UTC timestamp in the display timezone.
+ *
+ * Everything is stored in UTC — a ledger holding local times cannot be
+ * reasoned about across a DST change — so conversion happens at the point of
+ * display rather than at the point of writing.
+ */
+export function formatTime(value: string | undefined | null, withDate = false): string {
+  if (!value) return '—';
+  try {
+    return new Date(value).toLocaleString('en-IN', {
+      timeZone: DISPLAY_TZ,
+      hour12: false,
+      ...(withDate ? { day: '2-digit', month: 'short' } : {}),
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  } catch {
+    return value;
+  }
+}
+
+export function formatTimeMs(value: string | undefined | null): string {
+  if (!value) return '—';
+  try {
+    const d = new Date(value);
+    const base = d.toLocaleTimeString('en-IN', {
+      timeZone: DISPLAY_TZ, hour12: false,
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+    return `${base}.${String(d.getMilliseconds()).padStart(3, '0')}`;
+  } catch {
+    return value;
+  }
 }
 
 export function getToken(): string | null {
@@ -141,6 +183,8 @@ export const api = {
 
   incident: (id: string) => request<any>(`/api/incidents/${id}`),
 
+  summary: (id: string) => request<any>(`/api/incidents/${id}/summary`),
+
   scan: (componentId?: string) =>
     request<any[]>('/api/scan', {
       method: 'POST',
@@ -177,7 +221,39 @@ export const api = {
     }),
 
   sandbox: () => request<any>('/api/sandbox'),
+
+  reset: () => request<any>('/api/reset', { method: 'POST', body: JSON.stringify({}) }),
+
+  pipeline: () => request<any>('/api/pipeline'),
+
+  pipelineNodes: (id: string) => request<any>(`/api/incidents/${id}/nodes`),
+
+  nodeLogs: (id: string, nodeId: string) =>
+    request<any>(`/api/incidents/${id}/nodes/${nodeId}/logs`),
 };
+
+/**
+ * Download a report the API generates.
+ *
+ * Fetched with the auth header and handed to the browser as a blob, because a
+ * plain link cannot carry a bearer token.
+ */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const token = getToken();
+  const response = await fetch(`${BASE}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) throw new Error(`download failed: ${response.status}`);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
 
 /**
  * Subscribe to the live event stream.

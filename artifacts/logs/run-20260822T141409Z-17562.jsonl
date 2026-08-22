@@ -1,0 +1,1 @@
+{"event_id": "015334a09ab24e3e9d3d4300d2bc6857", "ts": "2026-08-22T14:14:09.445578+00:00", "run_id": "20260822T141409Z-17562", "kind": "system", "actor": "Worker", "level": "info", "message": "Celery worker ready", "incident_id": null, "data": {}}

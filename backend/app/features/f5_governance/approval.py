@@ -227,6 +227,26 @@ def build_brief(
     )
 
     with session_scope() as session:
+        # A re-plan supersedes any brief still awaiting a decision on this
+        # incident. Without this, every pipeline re-run stacked another brief
+        # on the console and an operator could approve a plan built from
+        # evidence that has since been replaced.
+        superseded = session.scalars(
+            select(ApprovalRecord).where(
+                ApprovalRecord.incident_id == incident_id,
+                ApprovalRecord.decision == ApprovalDecision.PENDING.value,
+            )
+        ).all()
+        for stale in superseded:
+            stale.decision = ApprovalDecision.EXPIRED.value
+        if superseded:
+            log_event(
+                "approval", "ApprovalAgent",
+                f"superseded {len(superseded)} earlier brief(s) for this incident",
+                incident_id=incident_id,
+                data={"superseded": [b.id for b in superseded]},
+            )
+
         session.add(ApprovalRecord(
             id=brief.brief_id,
             incident_id=incident_id,

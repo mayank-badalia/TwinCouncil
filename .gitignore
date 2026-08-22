@@ -1,10 +1,27 @@
+# Secrets — .env holds the live Cerebras key and the JWT signing secret.
+# Only .env.example (placeholders) belongs in a public repository.
 .env
-secrets/
+.env.*
+!.env.example
+
+# Machine-local frontend config: points at whichever tunnel is up right now.
+frontend/.env.local
+
+# Python
 .venv/
-node_modules/
 __pycache__/
-*.pyc
-artifacts/logs/*.jsonl
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node
+node_modules/
 chain/artifacts/
 chain/cache/
+
+# Runtime state, not source
+celerybeat-schedule*
+artifacts/.pids/
 .DS_Store

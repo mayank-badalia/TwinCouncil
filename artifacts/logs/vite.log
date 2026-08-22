@@ -7,3 +7,16 @@
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: http://172.168.0.95:5173/
+11:56:10 pm [vite] (client) hmr update /src/pages/ControlRoom.tsx
+11:56:10 pm [vite] (client) hmr update /src/App.tsx, /src/pages/Auth.tsx, /src/pages/ApprovalConsole.tsx, /src/pages/AuditTrail.tsx, /src/pages/SimulationReplay.tsx, /src/pages/CouncilChamber.tsx, /src/pages/ControlRoom.tsx, /src/pages/IncidentWorkspace.tsx
+12:08:23 am [vite] (client) hmr update /src/components/EventFeed.tsx
+12:08:23 am [vite] (client) hmr update /src/pages/AuditTrail.tsx
+12:08:23 am [vite] (client) hmr update /src/pages/ApprovalConsole.tsx
+12:08:23 am [vite] (client) hmr update /src/App.tsx, /src/pages/Auth.tsx, /src/pages/ApprovalConsole.tsx, /src/pages/AuditTrail.tsx, /src/pages/SimulationReplay.tsx, /src/pages/CouncilChamber.tsx, /src/pages/ControlRoom.tsx, /src/pages/IncidentWorkspace.tsx
+12:08:44 am [vite] (client) hmr update /src/pages/ControlRoom.tsx
+12:10:39 am [vite] (client) hmr update /src/pages/ControlRoom.tsx
+12:16:14 am [vite] (client) hmr update /src/App.tsx
+12:16:14 am [vite] (client) hmr update /src/App.tsx, /src/pages/Auth.tsx, /src/pages/ApprovalConsole.tsx, /src/pages/AuditTrail.tsx, /src/pages/SimulationReplay.tsx, /src/pages/CouncilChamber.tsx, /src/pages/ControlRoom.tsx, /src/pages/IncidentWorkspace.tsx, /src/components/EventFeed.tsx
+12:32:22 am [vite] (client) hmr update /src/App.tsx, /src/pages/Auth.tsx, /src/pages/ApprovalConsole.tsx, /src/pages/AuditTrail.tsx, /src/pages/SimulationReplay.tsx, /src/pages/CouncilChamber.tsx, /src/pages/ControlRoom.tsx, /src/pages/IncidentWorkspace.tsx, /src/components/EventFeed.tsx, /src/pages/Story.tsx
+12:33:06 am [vite] (client) hmr update /src/App.tsx
+12:33:41 am [vite] (client) hmr update /src/App.tsx

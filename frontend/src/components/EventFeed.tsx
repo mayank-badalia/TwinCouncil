@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import type { LiveEvent } from '../lib/api';
+import { formatTimeMs, type LiveEvent } from '../lib/api';
 
 export function EventFeed({ events }: { events: LiveEvent[] }) {
   const container = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ export function EventFeed({ events }: { events: LiveEvent[] }) {
       )}
       {events.map((event) => (
         <div key={event.event_id} className={`k-${event.kind}`}>
-          <span className="ts">{event.ts.slice(11, 23)} </span>
+          <span className="ts">{formatTimeMs(event.ts_local ?? event.ts)} </span>
           <strong>{event.kind.toUpperCase().padEnd(11)}</strong>{' '}
           {event.actor} — {event.message}
           {event.duration_ms ? ` (${Math.round(event.duration_ms)}ms)` : ''}

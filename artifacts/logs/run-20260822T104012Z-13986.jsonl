@@ -1,0 +1,2 @@
+{"event_id": "98aa3a48d0034e3cad74c705c14f28d0", "ts": "2026-08-22T10:40:12.495858+00:00", "run_id": "20260822T104012Z-13986", "kind": "system", "actor": "db", "level": "info", "message": "dropping existing schema", "incident_id": null, "data": {}}
+{"event_id": "e04b4de1e9af48669395874a72d02a49", "ts": "2026-08-22T10:40:12.671679+00:00", "run_id": "20260822T104012Z-13986", "kind": "system", "actor": "db", "level": "info", "message": "schema ready", "incident_id": null, "data": {"tables": 24}}

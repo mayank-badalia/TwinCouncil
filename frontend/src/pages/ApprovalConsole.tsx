@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { api, type ApprovalRow } from '../lib/api';
+import { api, formatTime, type ApprovalRow } from '../lib/api';
 
 const inr = (n: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(n);
 
@@ -68,7 +68,7 @@ export function ApprovalConsole({
               </span>
               <span className="spacer" />
               <span className="muted small">
-                deadline {new Date(b.approval_deadline).toLocaleTimeString()}
+                deadline {formatTime(b.approval_deadline)} IST
               </span>
             </div>
 

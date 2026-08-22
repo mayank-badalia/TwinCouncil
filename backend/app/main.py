@@ -24,7 +24,7 @@ import contextlib
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
@@ -381,13 +381,29 @@ def get_council(
     from app.db.models import PlanRecord
 
     with session_scope() as session:
+        # Only the most recent council run. A replanned incident keeps older
+        # runs for the audit trail, but showing them alongside the current set
+        # made the screen look like it was serving stale data — because it was.
+        newest = session.scalars(
+            select(PlanRecord.council_run_id)
+            .where(PlanRecord.incident_id == incident_id)
+            .order_by(PlanRecord.created_at.desc())
+            .limit(1)
+        ).first()
+        if newest is None:
+            return {"incident_id": incident_id, "council_run_id": None, "plans": []}
+
         plans = session.scalars(
             select(PlanRecord)
-            .where(PlanRecord.incident_id == incident_id)
+            .where(
+                PlanRecord.incident_id == incident_id,
+                PlanRecord.council_run_id == newest,
+            )
             .order_by(PlanRecord.created_at.desc())
         ).all()
         return {
             "incident_id": incident_id,
+            "council_run_id": newest,
             "plans": [
                 {
                     "plan_id": p.id, "planner": p.planner, "version": p.version,
@@ -700,6 +716,418 @@ def inject(
 # ===========================================================================
 # Live events
 # ===========================================================================
+
+
+@app.get("/api/pipeline")
+def pipeline_shape(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    """The agent graph the workflow canvas draws — nodes, edges and stages."""
+    from app.features.pipeline_map import as_dict
+
+    return as_dict()
+
+
+@app.get("/api/incidents/{incident_id}/nodes")
+def pipeline_nodes(
+    incident_id: str, user: dict[str, Any] = Depends(current_user)
+) -> dict[str, Any]:
+    """Live status and result for every agent node on this incident."""
+    from app.features.node_reports import node_states
+
+    if repo.load_incident(incident_id) is None:
+        raise HTTPException(404, f"unknown incident {incident_id}")
+    return {
+        "incident_id": incident_id,
+        "running": _running.get(incident_id),
+        "states": node_states(incident_id),
+    }
+
+
+@app.get("/api/incidents/{incident_id}/nodes/{node_id}/logs")
+def pipeline_node_logs(
+    incident_id: str, node_id: str, user: dict[str, Any] = Depends(current_user)
+) -> dict[str, Any]:
+    """Everything one agent recorded, for the node inspector."""
+    from app.features.node_reports import node_logs, node_states
+    from app.features.pipeline_map import NODES_BY_ID
+
+    node = NODES_BY_ID.get(node_id)
+    if node is None:
+        raise HTTPException(404, f"unknown node {node_id}")
+    return {
+        "node": {
+            "id": node.id, "label": node.label, "stage": node.stage,
+            "kind": node.kind, "plain": node.plain, "produces": node.produces,
+        },
+        "state": node_states(incident_id).get(node_id, {}),
+        "logs": node_logs(incident_id, node_id),
+    }
+
+
+@app.get("/api/incidents/{incident_id}/nodes/{node_id}/report")
+def download_node_report(
+    incident_id: str, node_id: str, user: dict[str, Any] = Depends(current_user)
+) -> Response:
+    """Download one agent's report as Markdown."""
+    from app.features.node_reports import node_report
+    from app.features.pipeline_map import NODES_BY_ID
+
+    if node_id not in NODES_BY_ID:
+        raise HTTPException(404, f"unknown node {node_id}")
+    accounts.record_activity(
+        user["user_id"], "report.node", incident_id=incident_id, node=node_id
+    )
+    return Response(
+        content=node_report(incident_id, node_id),
+        media_type="text/markdown",
+        headers={
+            "Content-Disposition":
+                f'attachment; filename="{incident_id}-{node_id}.md"'
+        },
+    )
+
+
+@app.get("/api/incidents/{incident_id}/verdict")
+def download_verdict(
+    incident_id: str, user: dict[str, Any] = Depends(current_user)
+) -> Response:
+    """Download the final verified verdict for the whole run."""
+    from app.features.node_reports import final_verdict
+
+    if repo.load_incident(incident_id) is None:
+        raise HTTPException(404, f"unknown incident {incident_id}")
+    accounts.record_activity(
+        user["user_id"], "report.verdict", incident_id=incident_id
+    )
+    return Response(
+        content=final_verdict(incident_id),
+        media_type="text/markdown",
+        headers={
+            "Content-Disposition":
+                f'attachment; filename="{incident_id}-verified-verdict.md"'
+        },
+    )
+
+
+@app.get("/api/incidents/{incident_id}/summary")
+def incident_summary(
+    incident_id: str, user: dict[str, Any] = Depends(current_user)
+) -> dict[str, Any]:
+    """A plain-English account of the whole incident, assembled from real data.
+
+    Every other screen shows one stage in detail. This one answers the question
+    an operator actually opens the tool with — what went wrong, what was done
+    about it, and what happens next — in sentences rather than tables. Nothing
+    here is generated prose: each line is built from the stored record, so it
+    cannot drift from what actually happened.
+    """
+    from sqlalchemy import select
+
+    from app.db.models import (
+        ApprovalRecord, ExecutedAction, PlanRecord, TournamentRecord, WatchRecord,
+    )
+
+    incident = repo.load_incident(incident_id)
+    if incident is None:
+        raise HTTPException(404, f"unknown incident {incident_id}")
+
+    impact = incident.impact
+    stages: list[dict[str, Any]] = []
+
+    # --- 1. what went wrong ---------------------------------------------------
+    erp_line = ""
+    if impact.erp_stock and impact.erp_stock != impact.usable_stock:
+        erp_line = (
+            f" The ERP system still says {impact.erp_stock} units, but a fresher "
+            f"warehouse count found only {impact.usable_stock} — so the ERP figure "
+            f"was believed by nobody."
+        )
+    stages.append({
+        "step": 1,
+        "title": "What went wrong",
+        "headline": (
+            f"{incident.triggering_po_id or 'A purchase order'} from "
+            f"{incident.original_supplier_id or 'the supplier'} is "
+            f"{impact.delay_days:.0f} days late."
+        ),
+        "detail": (
+            f"{incident.component_id} ({incident.component_name}) is running out. "
+            f"There are {impact.usable_stock} units usable, of which "
+            f"{impact.safety_stock} are protected emergency reserve, leaving "
+            f"{impact.safe_deployable_stock} actually spendable. The factory uses "
+            f"{impact.daily_consumption:.0f} a day."
+            + erp_line
+        ),
+        "facts": [
+            f"Runs out in {impact.hours_until_safety_breach:.0f} hours",
+            f"Short by {impact.shortage_quantity} units",
+            f"INR {impact.value_at_risk:,.0f} of production at risk",
+            f"{len(impact.affected_orders)} production order(s) affected",
+        ]
+        + ([impact.demand_anomaly_note] if impact.demand_anomaly_note else []),
+    })
+
+    # --- 2. what was checked --------------------------------------------------
+    evidence = repo.load_evidence(incident_id)
+    contradictions = [e for e in evidence if e["kind"] == "contradiction"]
+    stages.append({
+        "step": 2,
+        "title": "What we checked, and what we caught",
+        "headline": (
+            f"{len(contradictions)} thing(s) the records disagreed about."
+            if contradictions else "Evidence was consistent."
+        ),
+        "detail": (
+            "Before spending money, every claim was checked against a source that "
+            "could disprove it — the courier feed, the warehouse count, the "
+            "purchase order."
+        ),
+        "facts": [c["payload"].get("resolution_reason", "") for c in contradictions]
+        + incident.confirmed_facts[:3],
+    })
+
+    # --- 3. the options -------------------------------------------------------
+    with session_scope() as session:
+        newest_run = session.scalars(
+            select(PlanRecord.council_run_id)
+            .where(PlanRecord.incident_id == incident_id)
+            .order_by(PlanRecord.created_at.desc()).limit(1)
+        ).first()
+        plans = session.scalars(
+            select(PlanRecord).where(
+                PlanRecord.incident_id == incident_id,
+                PlanRecord.council_run_id == newest_run,
+            )
+        ).all() if newest_run else []
+        tournament = session.scalars(
+            select(TournamentRecord)
+            .where(TournamentRecord.incident_id == incident_id)
+            .order_by(TournamentRecord.created_at.desc()).limit(1)
+        ).first()
+        approval = session.scalars(
+            select(ApprovalRecord)
+            .where(ApprovalRecord.incident_id == incident_id)
+            .order_by(ApprovalRecord.created_at.desc()).limit(1)
+        ).first()
+        actions = session.scalars(
+            select(ExecutedAction).where(ExecutedAction.incident_id == incident_id)
+        ).all()
+        watches = session.scalars(
+            select(WatchRecord).where(WatchRecord.incident_id == incident_id)
+        ).all()
+
+    if plans:
+        stages.append({
+            "step": 3,
+            "title": "The options considered",
+            "headline": (
+                f"{len(plans)} different rescue plans were built, each by a "
+                f"planner with a different priority."
+            ),
+            "detail": (
+                "They cannot see each other's work, so they genuinely disagree. "
+                "A solver then proves whether each one is actually possible with "
+                "the stock, money and delivery times that exist."
+            ),
+            "facts": [
+                f"{p.planner.replace('_', ' ').title()}: INR "
+                f"{p.estimated_cost:,.0f} — "
+                f"{(p.payload or {}).get('strategy_summary', '')[:90]}"
+                for p in plans
+            ],
+        })
+
+    # --- 4. the decision ------------------------------------------------------
+    if tournament and tournament.payload:
+        payload = tournament.payload
+        scores = {s["plan_id"]: s for s in payload.get("scores", [])}
+        winner_id = payload.get("selected_plan_id")
+        winner = scores.get(winner_id or "")
+        by_id = {p.id: p for p in plans}
+        winning_plan = by_id.get(winner_id or "")
+
+        stages.append({
+            "step": 4,
+            "title": "How the winner was chosen",
+            "headline": (
+                f"Every plan was attacked with realistic disasters and simulated "
+                f"{payload.get('total_runs', 0)} times."
+            ),
+            "detail": (
+                "Suppliers going quiet, deliveries arriving short, stock counts "
+                "being wrong, approval arriving late. A plan that only works when "
+                "nothing goes wrong is not a plan. The winner is the one that "
+                "survived most of those futures — not simply the cheapest."
+            ),
+            "facts": [
+                f"{by_id[s['plan_id']].planner.replace('_', ' ').title()}: "
+                f"survived {s['scenario_survival_rate']:.0%} of futures, "
+                f"score {s['final_score']:.1f}"
+                + (" — CHOSEN" if s["plan_id"] == winner_id else "")
+                for s in sorted(scores.values(), key=lambda x: -x["final_score"])
+                if s["plan_id"] in by_id
+            ],
+            "chosen": (
+                {
+                    "planner": winning_plan.planner.replace("_", " ").title(),
+                    "cost": winning_plan.estimated_cost,
+                    "strategy": (winning_plan.payload or {}).get("strategy_summary"),
+                    "survival": winner["scenario_survival_rate"] if winner else None,
+                    "reason": payload.get("selection_reason"),
+                }
+                if winning_plan else None
+            ),
+        })
+
+    # --- 5. permission --------------------------------------------------------
+    if approval:
+        brief = approval.payload or {}
+        decided = approval.decision != "pending"
+        stages.append({
+            "step": 5,
+            "title": "Permission to spend",
+            "headline": (
+                f"A human {approval.decision.replace('_', ' ')} the plan."
+                if decided else
+                f"Waiting for {', '.join(brief.get('required_roles', []))} to decide."
+            ),
+            "detail": (
+                f"The plan costs INR {brief.get('additional_cost', 0):,.0f}, which is "
+                f"above the INR {incident.approval_threshold:,.0f} limit an agent may "
+                f"spend on its own. Nothing was bought before this was answered."
+            ),
+            "facts": [
+                f"Authorises: {brief.get('approval_scope', '')}",
+                f"Decided by: {approval.decided_by or 'nobody yet'}",
+            ],
+        })
+
+    # --- 6. what was done -----------------------------------------------------
+    if actions:
+        succeeded = [a for a in actions if a.status == "succeeded"]
+        stages.append({
+            "step": 6,
+            "title": "What was actually done",
+            "headline": (
+                f"{len(succeeded)} of {len(actions)} actions were carried out in "
+                f"the ERP."
+            ),
+            "detail": (
+                "Real orders were placed, stock was allocated and production was "
+                "rescheduled. Each action is recorded so it cannot happen twice."
+            ),
+            "facts": [
+                f"{a.tool_name.replace('_', ' ')}: "
+                f"{', '.join(f'{k}={v}' for k, v in list((a.response or {}).items())[:3])}"
+                for a in actions
+            ],
+        })
+
+    # --- 7. what happens next -------------------------------------------------
+    if watches:
+        breached = [w for w in watches if w.status == "breached"]
+        stages.append({
+            "step": 7,
+            "title": "What we are still watching",
+            "headline": (
+                f"{len(watches)} promises are being monitored."
+                + (f" {len(breached)} has already broken." if breached else "")
+            ),
+            "detail": (
+                "The plan depends on suppliers doing what they said. Each promise "
+                "is checked on a schedule, and if one breaks the system rebuilds "
+                "the plan by itself rather than waiting for somebody to notice."
+            ),
+            "facts": [f"[{w.status}] {w.claim}" for w in watches[:6]],
+        })
+
+    status_plain = {
+        "detected": "Just found — assessing",
+        "investigating": "Gathering evidence",
+        "planning": "Building rescue plans",
+        "tournament": "Stress-testing the plans",
+        "awaiting_approval": "Waiting for a human to approve",
+        "executing": "Carrying out the plan",
+        "watching": "Done — monitoring the promises",
+        "replanning": "A promise broke — rebuilding the plan",
+        "resolved": "Resolved",
+        "failed": "Failed — needs a person",
+    }.get(incident.status.value, incident.status.value)
+
+    return {
+        "incident_id": incident_id,
+        "component": f"{incident.component_id} ({incident.component_name})",
+        "status": incident.status.value,
+        "status_plain": status_plain,
+        "severity": incident.severity.value,
+        "hours_left": impact.hours_until_safety_breach,
+        "value_at_risk": impact.value_at_risk,
+        "confidence": incident.overall_confidence,
+        "stages": stages,
+    }
+
+
+class ResetBody(BaseModel):
+    keep_accounts: bool = Field(
+        default=True, description="Preserve user accounts and their history"
+    )
+
+
+@app.post("/api/reset")
+def reset_sandbox(
+    body: ResetBody, user: dict[str, Any] = Depends(current_user)
+) -> dict[str, Any]:
+    """Restore the simulated environment to its seeded starting state.
+
+    Necessary because the sandbox is genuinely stateful: executing plans
+    consumes stock and injecting disruptions writes it down, so after a few
+    demo runs there is legitimately nothing left to plan with and every plan is
+    correctly rejected. This puts the world back rather than leaving an
+    operator wondering why the agents stopped working.
+
+    Clears incidents, plans, tournaments, approvals, watches and the ledger,
+    then reseeds the operational data.
+    """
+    from sqlalchemy import delete
+
+    from app.db.models import (
+        ApprovalRecord, AuditEntry, EvidenceRecord, ExecutedAction, Incident,
+        IncidentOutcome, PlanRecord, PolicyDecisionRecord, ReceiptRecord,
+        SimulationRun, TournamentRecord, WatchRecord,
+    )
+    from app.db.seed import seed_sandbox
+
+    accounts.record_activity(user["user_id"], "sandbox.reset")
+
+    with session_scope() as session:
+        for model in (
+            ReceiptRecord, WatchRecord, ExecutedAction, ApprovalRecord,
+            PolicyDecisionRecord, SimulationRun, TournamentRecord, PlanRecord,
+            AuditEntry, EvidenceRecord, IncidentOutcome, Incident,
+        ):
+            session.execute(delete(model))
+        counts = seed_sandbox(session)
+
+    _running.clear()
+    _artefacts.clear()
+
+    # Clear the watchdog queue so retired watches cannot resurface.
+    try:
+        import redis as redis_lib
+
+        client = redis_lib.Redis.from_url(settings.redis_url, decode_responses=True)
+        client.delete("twincouncil:watches", "twincouncil:sweep-lock")
+    except Exception:
+        pass
+
+    with contextlib.suppress(Exception):
+        from app.graph.dependency_graph import sync_from_postgres
+
+        sync_from_postgres()
+
+    log_event(
+        "system", "API", "sandbox reset to seeded state", data=counts, level="warning"
+    )
+    return {"reset": True, "seeded": counts}
 
 
 @app.websocket("/ws/events")
