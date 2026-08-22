@@ -1,0 +1,359 @@
+15:48:27.060  SYSTEM      Worker                             Celery worker ready
+ 
+ -------------- celery@Mayanks-MacBook-Pro-2.local v5.6.3 (recovery)
+--- ***** ----- 
+-- ******* ---- macOS-26.5.2-arm64-arm-64bit 2026-08-22 21:18:27
+- *** --- * --- 
+- ** ---------- [config]
+- ** ---------- .> app:         twincouncil:0x109271910
+- ** ---------- .> transport:   redis://localhost:6380/0
+- ** ---------- .> results:     redis://localhost:6380/0
+- *** --- * --- .> concurrency: 18 (prefork)
+-- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+--- ***** ----- 
+ -------------- [queues]
+                .> celery           exchange=celery(direct) key=celery
+                
+
+[tasks]
+  . app.worker.tasks.expire_approvals
+  . app.worker.tasks.run_pipeline
+  . app.worker.tasks.sync_graph
+  . app.worker.tasks.watchdog_sweep
+
+[2026-08-22 21:18:27,372: INFO/Beat] beat: Starting...
+[2026-08-22 21:18:27,386: INFO/MainProcess] Connected to redis://localhost:6380/0
+[2026-08-22 21:18:27,389: INFO/MainProcess] mingle: searching for neighbors
+[2026-08-22 21:18:28,402: WARNING/MainProcess] /Users/mayankbadalia/TwinCouncil/backend/.venv/lib/python3.12/site-packages/celery/app/control.py:56: DuplicateNodenameWarning: Received multiple replies from node name: celery@Mayanks-MacBook-Pro-2.local.
+Please make sure you give each node a unique nodename using
+the celery worker `-n` option.
+  warnings.warn(DuplicateNodenameWarning(
+
+[2026-08-22 21:18:28,403: INFO/MainProcess] mingle: all alone
+[2026-08-22 21:18:28,423: INFO/MainProcess] celery@Mayanks-MacBook-Pro-2.local ready.
+[2026-08-22 21:20:00,012: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[7eaee87c-4657-4e89-ac29-134f46937325] received
+[2026-08-22 21:20:00,018: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:20:00,031: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:20:00,033: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[a8f5789d-bceb-472d-93f3-35ec8a1a997d] received
+[2026-08-22 21:20:00,306: WARNING/ForkPoolWorker-17] 15:50:00.306  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:20:00,312: WARNING/ForkPoolWorker-17] 15:50:00.311  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 21:20:00,316: WARNING/ForkPoolWorker-17] 15:50:00.316  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 21:20:00,319: WARNING/ForkPoolWorker-17] 15:50:00.319  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 21:20:00,331: WARNING/ForkPoolWorker-17] 15:50:00.331  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 21:20:00,338: WARNING/ForkPoolWorker-17] 15:50:00.338  SYSTEM      INC-f6fd65 · AuditAgent            ledger #105: assumption_breached  actor=WatchdogAgent category=watchdog hash=0xe567656d0d
+[2026-08-22 21:20:00,339: WARNING/ForkPoolWorker-17] 15:50:00.339  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 21:20:00,345: WARNING/ForkPoolWorker-17] 15:50:00.345  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 21:20:00,348: WARNING/ForkPoolWorker-17] 15:50:00.348  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 21:20:00,353: WARNING/ForkPoolWorker-2] 15:50:00.353  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:20:00,356: WARNING/ForkPoolWorker-2] 15:50:00.356  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:20:00,356: WARNING/ForkPoolWorker-17] 15:50:00.356  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 40  severity=critical status=replanning
+[2026-08-22 21:20:00,359: WARNING/ForkPoolWorker-17] 15:50:00.359  SYSTEM      INC-f6fd65 · AuditAgent            ledger #106: replan_triggered  actor=ReplanningAgent category=watchdog hash=0xf2fb01867f
+[2026-08-22 21:20:00,360: WARNING/ForkPoolWorker-17] 15:50:00.360  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #22) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:20:00,361: WARNING/ForkPoolWorker-17] 15:50:00.361  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 21:20:00,363: INFO/ForkPoolWorker-2] Task app.worker.tasks.watchdog_sweep[a8f5789d-bceb-472d-93f3-35ec8a1a997d] succeeded in 0.328345291010919s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:20:00,364: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[7eaee87c-4657-4e89-ac29-134f46937325] succeeded in 0.34921591699821874s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 22}]}
+[2026-08-22 21:25:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:25:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[7158a46c-abbc-4118-a5a6-68674df880ba] received
+[2026-08-22 21:25:00,082: WARNING/ForkPoolWorker-17] 15:55:00.082  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:25:00,085: WARNING/ForkPoolWorker-17] 15:55:00.085  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 21:25:00,088: WARNING/ForkPoolWorker-17] 15:55:00.088  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 21:25:00,091: WARNING/ForkPoolWorker-17] 15:55:00.091  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 21:25:00,101: WARNING/ForkPoolWorker-17] 15:55:00.101  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 21:25:00,106: WARNING/ForkPoolWorker-17] 15:55:00.106  SYSTEM      INC-f6fd65 · AuditAgent            ledger #107: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x8b120292fa
+[2026-08-22 21:25:00,106: WARNING/ForkPoolWorker-17] 15:55:00.106  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 21:25:00,111: WARNING/ForkPoolWorker-17] 15:55:00.111  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 21:25:00,113: WARNING/ForkPoolWorker-17] 15:55:00.113  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 21:25:00,120: WARNING/ForkPoolWorker-17] 15:55:00.120  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 41  severity=critical status=replanning
+[2026-08-22 21:25:00,122: WARNING/ForkPoolWorker-17] 15:55:00.122  SYSTEM      INC-f6fd65 · AuditAgent            ledger #108: replan_triggered  actor=ReplanningAgent category=watchdog hash=0x831f3ba3d7
+[2026-08-22 21:25:00,123: WARNING/ForkPoolWorker-17] 15:55:00.123  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #23) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:25:00,123: WARNING/ForkPoolWorker-17] 15:55:00.123  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 21:25:00,125: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[7158a46c-abbc-4118-a5a6-68674df880ba] succeeded in 0.11867991600593086s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 23}]}
+[2026-08-22 21:30:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:30:00,004: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:30:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[efc32a1b-a751-4493-8943-103719fcd500] received
+[2026-08-22 21:30:00,011: INFO/MainProcess] Task app.worker.tasks.expire_approvals[adf9c272-6b60-4caf-a880-824243275be2] received
+[2026-08-22 21:30:00,088: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[adf9c272-6b60-4caf-a880-824243275be2] succeeded in 0.07702087500365451s: {'expired': []}
+[2026-08-22 21:30:00,090: WARNING/ForkPoolWorker-17] 16:00:00.090  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:30:00,144: WARNING/ForkPoolWorker-17] 16:00:00.144  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:30:00,145: WARNING/ForkPoolWorker-17] 16:00:00.144  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:30:00,146: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[efc32a1b-a751-4493-8943-103719fcd500] succeeded in 0.13970458299445454s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:35:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:35:00,007: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[8fc45934-bf70-4c42-9b73-66da9ab22480] received
+[2026-08-22 21:35:00,138: WARNING/ForkPoolWorker-17] 16:05:00.138  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:35:00,139: WARNING/ForkPoolWorker-17] 16:05:00.138  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:35:00,140: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[8fc45934-bf70-4c42-9b73-66da9ab22480] succeeded in 0.13218570800381713s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:40:00,000: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:40:00,006: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:40:00,008: INFO/MainProcess] Task app.worker.tasks.expire_approvals[f9534637-7ad7-446a-9f87-1f36fcea8a63] received
+[2026-08-22 21:40:00,013: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[860916dd-6255-4338-9e9e-9985abdd8f1e] received
+[2026-08-22 21:40:00,084: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[f9534637-7ad7-446a-9f87-1f36fcea8a63] succeeded in 0.07544366699585225s: {'expired': []}
+[2026-08-22 21:40:00,093: WARNING/ForkPoolWorker-2] 16:10:00.093  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:40:00,096: WARNING/ForkPoolWorker-2] 16:10:00.096  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 21:40:00,100: WARNING/ForkPoolWorker-2] 16:10:00.100  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 21:40:00,103: WARNING/ForkPoolWorker-2] 16:10:00.103  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 21:40:00,114: WARNING/ForkPoolWorker-2] 16:10:00.114  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 21:40:00,120: WARNING/ForkPoolWorker-2] 16:10:00.120  SYSTEM      INC-f6fd65 · AuditAgent            ledger #148: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x044884e3e5
+[2026-08-22 21:40:00,121: WARNING/ForkPoolWorker-2] 16:10:00.121  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 21:40:00,127: WARNING/ForkPoolWorker-2] 16:10:00.127  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 21:40:00,129: WARNING/ForkPoolWorker-2] 16:10:00.129  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 21:40:00,137: WARNING/ForkPoolWorker-2] 16:10:00.137  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 53  severity=critical status=replanning
+[2026-08-22 21:40:00,140: WARNING/ForkPoolWorker-2] 16:10:00.139  SYSTEM      INC-f6fd65 · AuditAgent            ledger #149: replan_triggered  actor=ReplanningAgent category=watchdog hash=0xfe939e43f2
+[2026-08-22 21:40:00,140: WARNING/ForkPoolWorker-2] 16:10:00.140  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #26) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:40:00,141: WARNING/ForkPoolWorker-2] 16:10:00.141  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 21:40:00,142: INFO/ForkPoolWorker-2] Task app.worker.tasks.watchdog_sweep[860916dd-6255-4338-9e9e-9985abdd8f1e] succeeded in 0.12812204100191593s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 26}]}
+[2026-08-22 21:45:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:45:00,008: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[e43d55b9-0457-44aa-bee6-f40506f32dad] received
+[2026-08-22 21:45:00,140: WARNING/ForkPoolWorker-17] 16:15:00.140  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:45:00,141: WARNING/ForkPoolWorker-17] 16:15:00.141  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:45:00,142: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[e43d55b9-0457-44aa-bee6-f40506f32dad] succeeded in 0.13366608299838845s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:50:00,001: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:50:00,006: INFO/MainProcess] Task app.worker.tasks.expire_approvals[903a6fec-3807-4fc6-aaae-06907b4a104b] received
+[2026-08-22 21:50:00,008: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:50:00,012: INFO/MainProcess] Task app.worker.tasks.expire_approvals[522c870d-62d6-4a3e-bcb2-244eb38d1685] received
+[2026-08-22 21:50:00,020: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[903a6fec-3807-4fc6-aaae-06907b4a104b] succeeded in 0.01272716699168086s: {'expired': []}
+[2026-08-22 21:50:00,022: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[522c870d-62d6-4a3e-bcb2-244eb38d1685] succeeded in 0.009119416994508356s: {'expired': []}
+[2026-08-22 21:55:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:55:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[a73353f7-6d74-43d7-9642-5f07d5763071] received
+[2026-08-22 21:55:00,134: WARNING/ForkPoolWorker-17] 16:25:00.134  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:55:00,135: WARNING/ForkPoolWorker-17] 16:25:00.135  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:55:00,136: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[a73353f7-6d74-43d7-9642-5f07d5763071] succeeded in 0.1300572089967318s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:00:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:00:00,004: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 22:00:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[342a1d9d-294f-4a56-bd97-e04957062534] received
+[2026-08-22 22:00:00,012: INFO/MainProcess] Task app.worker.tasks.expire_approvals[7102de56-e3d1-480a-ad4a-f5062155c186] received
+[2026-08-22 22:00:00,021: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[7102de56-e3d1-480a-ad4a-f5062155c186] succeeded in 0.007858208002289757s: {'expired': []}
+[2026-08-22 22:00:00,137: WARNING/ForkPoolWorker-17] 16:30:00.137  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:00:00,138: WARNING/ForkPoolWorker-17] 16:30:00.138  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:00:00,139: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[342a1d9d-294f-4a56-bd97-e04957062534] succeeded in 0.13230929200653918s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:05:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:05:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[0900a601-109a-4f9e-8a1d-6764451b7d55] received
+[2026-08-22 22:05:00,093: WARNING/ForkPoolWorker-17] 16:35:00.093  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:05:00,097: WARNING/ForkPoolWorker-17] 16:35:00.097  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:05:00,101: WARNING/ForkPoolWorker-17] 16:35:00.101  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:05:00,104: WARNING/ForkPoolWorker-17] 16:35:00.104  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 22:05:00,116: WARNING/ForkPoolWorker-17] 16:35:00.116  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 22:05:00,122: WARNING/ForkPoolWorker-17] 16:35:00.122  SYSTEM      INC-f6fd65 · AuditAgent            ledger #158: assumption_breached  actor=WatchdogAgent category=watchdog hash=0xe270ced800
+[2026-08-22 22:05:00,122: WARNING/ForkPoolWorker-17] 16:35:00.122  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 22:05:00,128: WARNING/ForkPoolWorker-17] 16:35:00.128  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 22:05:00,131: WARNING/ForkPoolWorker-17] 16:35:00.131  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 22:05:00,138: WARNING/ForkPoolWorker-17] 16:35:00.138  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 58  severity=critical status=replanning
+[2026-08-22 22:05:00,142: WARNING/ForkPoolWorker-17] 16:35:00.142  SYSTEM      INC-f6fd65 · AuditAgent            ledger #159: replan_triggered  actor=ReplanningAgent category=watchdog hash=0x0c434034e2
+[2026-08-22 22:05:00,142: WARNING/ForkPoolWorker-17] 16:35:00.142  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #31) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 22:05:00,143: WARNING/ForkPoolWorker-17] 16:35:00.143  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:05:00,144: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[0900a601-109a-4f9e-8a1d-6764451b7d55] succeeded in 0.13800987500871997s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 31}]}
+[2026-08-22 22:10:00,000: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 22:10:00,004: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:10:00,005: INFO/MainProcess] Task app.worker.tasks.expire_approvals[db70bfb7-8269-4ca1-9b7d-10ea8f1efe4d] received
+[2026-08-22 22:10:00,010: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[461c2c05-06bb-4f0c-a723-97c9adf17297] received
+[2026-08-22 22:10:00,015: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[db70bfb7-8269-4ca1-9b7d-10ea8f1efe4d] succeeded in 0.009077249997062609s: {'expired': []}
+[2026-08-22 22:10:00,093: WARNING/ForkPoolWorker-2] 16:40:00.093  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:10:00,096: WARNING/ForkPoolWorker-2] 16:40:00.096  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:10:00,100: WARNING/ForkPoolWorker-2] 16:40:00.100  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:10:00,154: WARNING/ForkPoolWorker-2] 16:40:00.154  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:10:00,155: WARNING/ForkPoolWorker-2] 16:40:00.155  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:10:00,156: INFO/ForkPoolWorker-2] Task app.worker.tasks.watchdog_sweep[461c2c05-06bb-4f0c-a723-97c9adf17297] succeeded in 0.1456922919896897s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:15:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:15:00,004: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[b1f61630-b53c-4c37-9f5c-92b9fa736b5c] received
+[2026-08-22 22:15:00,137: WARNING/ForkPoolWorker-17] 16:45:00.137  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:15:00,138: WARNING/ForkPoolWorker-17] 16:45:00.138  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:15:00,139: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[b1f61630-b53c-4c37-9f5c-92b9fa736b5c] succeeded in 0.13411725001060404s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:20:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:20:00,006: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 22:20:00,007: INFO/MainProcess] Task app.worker.tasks.expire_approvals[fdf83080-e24a-43fd-9f5d-78e224a36de6] received
+[2026-08-22 22:20:00,012: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[1471e002-467a-41e5-934f-3bc42552375d] received
+[2026-08-22 22:20:00,016: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[fdf83080-e24a-43fd-9f5d-78e224a36de6] succeeded in 0.007242750012665056s: {'expired': []}
+[2026-08-22 22:20:00,089: WARNING/ForkPoolWorker-2] 16:50:00.089  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:20:00,092: WARNING/ForkPoolWorker-2] 16:50:00.092  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:20:00,095: WARNING/ForkPoolWorker-2] 16:50:00.095  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:20:00,098: WARNING/ForkPoolWorker-2] 16:50:00.098  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 22:20:00,109: WARNING/ForkPoolWorker-2] 16:50:00.109  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 22:20:00,114: WARNING/ForkPoolWorker-2] 16:50:00.114  SYSTEM      INC-f6fd65 · AuditAgent            ledger #165: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x7c8ffdad87
+[2026-08-22 22:20:00,115: WARNING/ForkPoolWorker-2] 16:50:00.115  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 22:20:00,120: WARNING/ForkPoolWorker-2] 16:50:00.120  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 22:20:00,123: WARNING/ForkPoolWorker-2] 16:50:00.123  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 22:20:00,130: WARNING/ForkPoolWorker-2] 16:50:00.130  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 62  severity=critical status=replanning
+[2026-08-22 22:20:00,133: WARNING/ForkPoolWorker-2] 16:50:00.133  SYSTEM      INC-f6fd65 · AuditAgent            ledger #167: replan_triggered  actor=ReplanningAgent category=watchdog hash=0xcae770a6bd
+[2026-08-22 22:20:00,134: WARNING/ForkPoolWorker-2] 16:50:00.134  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #35) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 22:20:00,134: WARNING/ForkPoolWorker-2] 16:50:00.134  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:20:00,135: INFO/ForkPoolWorker-2] Task app.worker.tasks.watchdog_sweep[1471e002-467a-41e5-934f-3bc42552375d] succeeded in 0.12234874999558087s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 35}]}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       [2026-08-22 21:20:00,000: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:20:00,008: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:20:00,009: INFO/MainProcess] Task app.worker.tasks.expire_approvals[f7f2714d-7348-400f-96c4-77f62c28110f] received
+[2026-08-22 21:20:00,031: INFO/MainProcess] Task app.worker.tasks.expire_approvals[d503bcce-c0e7-46cb-bdfd-9b4ed47ae1d4] received
+[2026-08-22 21:20:00,033: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[f7f2714d-7348-400f-96c4-77f62c28110f] succeeded in 0.022855957999126986s: {'expired': []}
+[2026-08-22 21:20:00,046: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[d503bcce-c0e7-46cb-bdfd-9b4ed47ae1d4] succeeded in 0.014248500010580756s: {'expired': []}
+[2026-08-22 21:25:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:25:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[a3a7c441-64eb-4c93-a570-14326ba3cca8] received
+[2026-08-22 21:25:00,129: WARNING/ForkPoolWorker-17] 15:55:00.129  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:25:00,131: WARNING/ForkPoolWorker-17] 15:55:00.131  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:25:00,133: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[a3a7c441-64eb-4c93-a570-14326ba3cca8] succeeded in 0.12692145800974686s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:30:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:30:00,003: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:30:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[9ed3c30b-9686-4d2a-98bb-889ca7a1a95e] received
+[2026-08-22 21:30:00,011: INFO/MainProcess] Task app.worker.tasks.expire_approvals[837362d1-b46f-44b9-bf12-7bcab8d5c988] received
+[2026-08-22 21:30:00,019: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[837362d1-b46f-44b9-bf12-7bcab8d5c988] succeeded in 0.007977125002071261s: {'expired': []}
+[2026-08-22 21:30:00,137: WARNING/ForkPoolWorker-17] 16:00:00.137  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:30:00,138: WARNING/ForkPoolWorker-17] 16:00:00.138  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:30:00,139: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[9ed3c30b-9686-4d2a-98bb-889ca7a1a95e] succeeded in 0.1330303750000894s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:35:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:35:00,007: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[04b005b7-8ba1-4d7b-bb80-7e76dd0d7cf8] received
+[2026-08-22 21:35:00,089: WARNING/ForkPoolWorker-17] 16:05:00.089  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:35:00,092: WARNING/ForkPoolWorker-17] 16:05:00.092  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 21:35:00,096: WARNING/ForkPoolWorker-17] 16:05:00.096  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 21:35:00,099: WARNING/ForkPoolWorker-17] 16:05:00.099  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 21:35:00,109: WARNING/ForkPoolWorker-17] 16:05:00.109  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 21:35:00,114: WARNING/ForkPoolWorker-17] 16:05:00.114  SYSTEM      INC-f6fd65 · AuditAgent            ledger #129: assumption_breached  actor=WatchdogAgent category=watchdog hash=0xd78737467c
+[2026-08-22 21:35:00,115: WARNING/ForkPoolWorker-17] 16:05:00.115  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 21:35:00,120: WARNING/ForkPoolWorker-17] 16:05:00.120  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 21:35:00,122: WARNING/ForkPoolWorker-17] 16:05:00.122  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 21:35:00,129: WARNING/ForkPoolWorker-17] 16:05:00.129  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 46  severity=critical status=replanning
+[2026-08-22 21:35:00,132: WARNING/ForkPoolWorker-17] 16:05:00.132  SYSTEM      INC-f6fd65 · AuditAgent            ledger #130: replan_triggered  actor=ReplanningAgent category=watchdog hash=0x2fa049f2bb
+[2026-08-22 21:35:00,132: WARNING/ForkPoolWorker-17] 16:05:00.132  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #25) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:35:00,133: WARNING/ForkPoolWorker-17] 16:05:00.133  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 21:35:00,134: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[04b005b7-8ba1-4d7b-bb80-7e76dd0d7cf8] succeeded in 0.1267662919999566s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 25}]}
+[2026-08-22 21:40:00,000: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:40:00,005: INFO/MainProcess] Task app.worker.tasks.expire_approvals[3bc47eee-8b18-4e5f-91df-a927ad78b8ba] received
+[2026-08-22 21:40:00,006: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:40:00,009: INFO/MainProcess] Task app.worker.tasks.expire_approvals[ed3bbb00-d624-45d3-8860-88deaa0c36fb] received
+[2026-08-22 21:40:00,016: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[3bc47eee-8b18-4e5f-91df-a927ad78b8ba] succeeded in 0.009921541990479454s: {'expired': []}
+[2026-08-22 21:40:00,020: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[ed3bbb00-d624-45d3-8860-88deaa0c36fb] succeeded in 0.010312124999472871s: {'expired': []}
+[2026-08-22 21:45:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:45:00,008: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[39c96206-eda6-406f-a5d4-947bcedefb5e] received
+[2026-08-22 21:45:00,140: WARNING/ForkPoolWorker-17] 16:15:00.140  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:45:00,141: WARNING/ForkPoolWorker-17] 16:15:00.141  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:45:00,142: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[39c96206-eda6-406f-a5d4-947bcedefb5e] succeeded in 0.13387641700683162s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:50:00,001: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 21:50:00,008: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:50:00,009: INFO/MainProcess] Task app.worker.tasks.expire_approvals[362a033f-7de9-4aad-b5ad-af5684ff7699] received
+[2026-08-22 21:50:00,016: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[8db8e109-3597-4fd9-9b62-214db90faf50] received
+[2026-08-22 21:50:00,021: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[362a033f-7de9-4aad-b5ad-af5684ff7699] succeeded in 0.01012750000518281s: {'expired': []}
+[2026-08-22 21:50:00,142: WARNING/ForkPoolWorker-2] 16:20:00.142  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:50:00,146: WARNING/ForkPoolWorker-2] 16:20:00.146  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:50:00,147: INFO/ForkPoolWorker-2] Task app.worker.tasks.watchdog_sweep[8db8e109-3597-4fd9-9b62-214db90faf50] succeeded in 0.13071595900692046s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 21:55:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 21:55:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[8ddad4d0-d960-435b-b2a3-b7021dec0173] received
+[2026-08-22 21:55:00,134: WARNING/ForkPoolWorker-17] 16:25:00.134  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:55:00,135: WARNING/ForkPoolWorker-17] 16:25:00.134  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:55:00,136: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[8ddad4d0-d960-435b-b2a3-b7021dec0173] succeeded in 0.12920270800532307s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:00:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:00:00,003: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 22:00:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[4071e5da-d40f-4be9-b6b5-af70b806fa79] received
+[2026-08-22 22:00:00,012: INFO/MainProcess] Task app.worker.tasks.expire_approvals[74e31893-fe82-4c54-b1de-5bce3af612a4] received
+[2026-08-22 22:00:00,021: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[74e31893-fe82-4c54-b1de-5bce3af612a4] succeeded in 0.00809833400126081s: {'expired': []}
+[2026-08-22 22:00:00,088: WARNING/ForkPoolWorker-17] 16:30:00.088  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:00:00,091: WARNING/ForkPoolWorker-17] 16:30:00.091  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:00:00,094: WARNING/ForkPoolWorker-17] 16:30:00.094  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:00:00,098: WARNING/ForkPoolWorker-17] 16:30:00.098  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 22:00:00,108: WARNING/ForkPoolWorker-17] 16:30:00.108  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 22:00:00,112: WARNING/ForkPoolWorker-17] 16:30:00.112  SYSTEM      INC-f6fd65 · AuditAgent            ledger #156: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x7669093cb8
+[2026-08-22 22:00:00,113: WARNING/ForkPoolWorker-17] 16:30:00.113  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 22:00:00,118: WARNING/ForkPoolWorker-17] 16:30:00.118  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 22:00:00,120: WARNING/ForkPoolWorker-17] 16:30:00.120  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 22:00:00,127: WARNING/ForkPoolWorker-17] 16:30:00.127  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 57  severity=critical status=replanning
+[2026-08-22 22:00:00,129: WARNING/ForkPoolWorker-17] 16:30:00.129  SYSTEM      INC-f6fd65 · AuditAgent            ledger #157: replan_triggered  actor=ReplanningAgent category=watchdog hash=0xa05d978a48
+[2026-08-22 22:00:00,130: WARNING/ForkPoolWorker-17] 16:30:00.130  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #30) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 22:00:00,131: WARNING/ForkPoolWorker-17] 16:30:00.130  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:00:00,132: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[4071e5da-d40f-4be9-b6b5-af70b806fa79] succeeded in 0.12504262500442564s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 30}]}
+[2026-08-22 22:05:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:05:00,005: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[591dff8a-b758-48ae-9710-9962059b8e16] received
+[2026-08-22 22:05:00,142: WARNING/ForkPoolWorker-17] 16:35:00.141  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:05:00,142: WARNING/ForkPoolWorker-17] 16:35:00.142  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:05:00,144: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[591dff8a-b758-48ae-9710-9962059b8e16] succeeded in 0.13764691700635012s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:10:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:10:00,004: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 22:10:00,005: INFO/MainProcess] Task app.worker.tasks.expire_approvals[804f8666-de93-4c62-ba31-5d3549214319] received
+[2026-08-22 22:10:00,010: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[13073f6a-adfe-4cd2-bb32-9a413869465f] received
+[2026-08-22 22:10:00,015: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[804f8666-de93-4c62-ba31-5d3549214319] succeeded in 0.00910916599968914s: {'expired': []}
+[2026-08-22 22:10:00,140: WARNING/ForkPoolWorker-2] 16:40:00.140  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:10:00,140: WARNING/ForkPoolWorker-2] 16:40:00.140  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:10:00,142: INFO/ForkPoolWorker-2] Task app.worker.tasks.watchdog_sweep[13073f6a-adfe-4cd2-bb32-9a413869465f] succeeded in 0.1310810830036644s: {'checked': 0, 'breaches': 0, 'replans': [], 'error': 'generator didn\'t stop'}
+[2026-08-22 22:15:00,000: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:15:00,004: INFO/MainProcess] Task app.worker.tasks.watchdog_sweep[d1f5ab5c-1df7-421f-8081-5ff3724fa1a3] received
+[2026-08-22 22:15:00,088: WARNING/ForkPoolWorker-17] 16:45:00.088  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:15:00,091: WARNING/ForkPoolWorker-17] 16:45:00.091  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:15:00,095: WARNING/ForkPoolWorker-17] 16:45:00.095  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:15:00,098: WARNING/ForkPoolWorker-17] 16:45:00.098  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 22:15:00,108: WARNING/ForkPoolWorker-17] 16:45:00.108  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 22:15:00,113: WARNING/ForkPoolWorker-17] 16:45:00.113  SYSTEM      INC-f6fd65 · AuditAgent            ledger #162: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x226361d952
+[2026-08-22 22:15:00,114: WARNING/ForkPoolWorker-17] 16:45:00.114  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 22:15:00,118: WARNING/ForkPoolWorker-17] 16:45:00.118  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 22:15:00,121: WARNING/ForkPoolWorker-17] 16:45:00.121  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 22:15:00,128: WARNING/ForkPoolWorker-17] 16:45:00.128  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 60  severity=critical status=replanning
+[2026-08-22 22:15:00,130: WARNING/ForkPoolWorker-17] 16:45:00.130  SYSTEM      INC-f6fd65 · AuditAgent            ledger #163: replan_triggered  actor=ReplanningAgent category=watchdog hash=0x25f813f7fa
+[2026-08-22 22:15:00,131: WARNING/ForkPoolWorker-17] 16:45:00.131  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #33) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 22:15:00,132: WARNING/ForkPoolWorker-17] 16:45:00.132  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:15:00,133: INFO/ForkPoolWorker-17] Task app.worker.tasks.watchdog_sweep[d1f5ab5c-1df7-421f-8081-5ff3724fa1a3] succeeded in 0.12764308300393168s: {'checked': 8, 'breaches': 1, 'replans': [{'incident_id': 'INC-f6fd65', 'reopened': True, 'branch': 'investigation', 'reason': 'a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt', 'replan_count': 33}]}
+[2026-08-22 22:20:00,000: INFO/Beat] Scheduler: Sending due task expire-approvals (app.worker.tasks.expire_approvals)
+[2026-08-22 22:20:00,006: INFO/Beat] Scheduler: Sending due task watchdog-sweep (app.worker.tasks.watchdog_sweep)
+[2026-08-22 22:20:00,007: INFO/MainProcess] Task app.worker.tasks.expire_approvals[eb7ff01f-0d38-4a1a-a80c-9999c97762b7] received
+[2026-08-22 22:20:00,012: INFO/MainProcess] Task app.worker.tasks.expire_approvals[ca61358b-8a3a-4f82-a1a8-a152eb0682f4] received
+[2026-08-22 22:20:00,016: INFO/ForkPoolWorker-17] Task app.worker.tasks.expire_approvals[eb7ff01f-0d38-4a1a-a80c-9999c97762b7] succeeded in 0.007647499995073304s: {'expired': []}
+[2026-08-22 22:20:00,019: INFO/ForkPoolWorker-2] Task app.worker.tasks.expire_approvals[ca61358b-8a3a-4f82-a1a8-a152eb0682f4] succeeded in 0.006888707997859456s: {'expired': []}
+osition before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:45:00,142: WARNING/ForkPoolWorker-16] 16:15:00.142  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 21:50:00,094: WARNING/ForkPoolWorker-16] 16:20:00.094  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:50:00,098: WARNING/ForkPoolWorker-16] 16:20:00.098  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 21:50:00,101: WARNING/ForkPoolWorker-16] 16:20:00.101  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 21:50:00,105: WARNING/ForkPoolWorker-16] 16:20:00.105  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 21:50:00,116: WARNING/ForkPoolWorker-16] 16:20:00.116  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 21:50:00,121: WARNING/ForkPoolWorker-16] 16:20:00.121  SYSTEM      INC-f6fd65 · AuditAgent            ledger #152: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x212c6f6b8b
+[2026-08-22 21:50:00,122: WARNING/ForkPoolWorker-16] 16:20:00.122  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 21:50:00,127: WARNING/ForkPoolWorker-16] 16:20:00.127  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 21:50:00,130: WARNING/ForkPoolWorker-16] 16:20:00.130  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 21:50:00,138: WARNING/ForkPoolWorker-16] 16:20:00.138  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 55  severity=critical status=replanning
+[2026-08-22 21:50:00,141: WARNING/ForkPoolWorker-16] 16:20:00.141  SYSTEM      INC-f6fd65 · AuditAgent            ledger #153: replan_triggered  actor=ReplanningAgent category=watchdog hash=0x9658c60332
+[2026-08-22 21:50:00,142: WARNING/ForkPoolWorker-16] 16:20:00.141  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #28) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:50:00,142: WARNING/ForkPoolWorker-17] 16:20:00.142  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 21:50:00,142: WARNING/ForkPoolWorker-16] 16:20:00.142  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 21:50:00,143: WARNING/ForkPoolWorker-17] 16:20:00.143  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 21:55:00,086: WARNING/ForkPoolWorker-16] 16:25:00.086  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 21:55:00,089: WARNING/ForkPoolWorker-16] 16:25:00.089  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 21:55:00,092: WARNING/ForkPoolWorker-16] 16:25:00.092  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 21:55:00,095: WARNING/ForkPoolWorker-16] 16:25:00.095  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 21:55:00,106: WARNING/ForkPoolWorker-16] 16:25:00.106  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 21:55:00,111: WARNING/ForkPoolWorker-16] 16:25:00.111  SYSTEM      INC-f6fd65 · AuditAgent            ledger #154: assumption_breached  actor=WatchdogAgent category=watchdog hash=0xe21a64bf2f
+[2026-08-22 21:55:00,111: WARNING/ForkPoolWorker-16] 16:25:00.111  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 21:55:00,117: WARNING/ForkPoolWorker-16] 16:25:00.117  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 21:55:00,120: WARNING/ForkPoolWorker-16] 16:25:00.120  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 21:55:00,127: WARNING/ForkPoolWorker-16] 16:25:00.127  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 56  severity=critical status=replanning
+[2026-08-22 21:55:00,131: WARNING/ForkPoolWorker-16] 16:25:00.130  SYSTEM      INC-f6fd65 · AuditAgent            ledger #155: replan_triggered  actor=ReplanningAgent category=watchdog hash=0x98b9a1f03c
+[2026-08-22 21:55:00,131: WARNING/ForkPoolWorker-16] 16:25:00.131  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #29) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 21:55:00,132: WARNING/ForkPoolWorker-16] 16:25:00.132  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:00:00,089: WARNING/ForkPoolWorker-17] 16:30:00.089  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:00:00,142: WARNING/ForkPoolWorker-17] 16:30:00.142  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:00:00,143: WARNING/ForkPoolWorker-17] 16:30:00.143  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:05:00,141: WARNING/ForkPoolWorker-16] 16:35:00.141  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:05:00,142: WARNING/ForkPoolWorker-16] 16:35:00.142  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:10:00,091: WARNING/ForkPoolWorker-16] 16:40:00.091  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:10:00,094: WARNING/ForkPoolWorker-16] 16:40:00.094  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:10:00,098: WARNING/ForkPoolWorker-16] 16:40:00.098  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:10:00,102: WARNING/ForkPoolWorker-16] 16:40:00.102  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 22:10:00,114: WARNING/ForkPoolWorker-16] 16:40:00.114  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 22:10:00,119: WARNING/ForkPoolWorker-16] 16:40:00.119  SYSTEM      INC-f6fd65 · AuditAgent            ledger #160: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x4830b8fd7a
+[2026-08-22 22:10:00,120: WARNING/ForkPoolWorker-16] 16:40:00.120  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 22:10:00,125: WARNING/ForkPoolWorker-16] 16:40:00.125  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 22:10:00,128: WARNING/ForkPoolWorker-16] 16:40:00.128  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 22:10:00,136: WARNING/ForkPoolWorker-16] 16:40:00.136  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 59  severity=critical status=replanning
+[2026-08-22 22:10:00,139: WARNING/ForkPoolWorker-16] 16:40:00.139  SYSTEM      INC-f6fd65 · AuditAgent            ledger #161: replan_triggered  actor=ReplanningAgent category=watchdog hash=0xa6afd2742d
+[2026-08-22 22:10:00,140: WARNING/ForkPoolWorker-16] 16:40:00.139  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #32) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 22:10:00,140: WARNING/ForkPoolWorker-16] 16:40:00.140  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:15:00,137: WARNING/ForkPoolWorker-16] 16:45:00.137  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:15:00,138: WARNING/ForkPoolWorker-16] 16:45:00.138  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop
+[2026-08-22 22:20:00,086: WARNING/ForkPoolWorker-16] 16:50:00.086  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:20:00,087: WARNING/ForkPoolWorker-17] 16:50:00.087  TOOL        INC-f6fd65 · budget.read           read procurement budget
+[2026-08-22 22:20:00,089: WARNING/ForkPoolWorker-16] 16:50:00.089  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:20:00,090: WARNING/ForkPoolWorker-17] 16:50:00.090  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption satisfied: Available budget at the moment of placing purchase orders mu  observed=2820000.0
+[2026-08-22 22:20:00,093: WARNING/ForkPoolWorker-16] 16:50:00.093  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:20:00,094: WARNING/ForkPoolWorker-17] 16:50:00.094  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP-21  po_id=SUP-21 events=0 moved=false
+[2026-08-22 22:20:00,096: WARNING/ForkPoolWorker-16] 16:50:00.096  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: SUP-21 physically releases 265 units for collection within 3  observed=false
+[2026-08-22 22:20:00,107: WARNING/ForkPoolWorker-16] 16:50:00.107  TOOL        INC-f6fd65 · tracking.read         read tracking for SUP‑21  po_id=SUP‑21 events=0 moved=false
+[2026-08-22 22:20:00,112: WARNING/ForkPoolWorker-16] 16:50:00.112  SYSTEM      INC-f6fd65 · AuditAgent            ledger #164: assumption_breached  actor=WatchdogAgent category=watchdog hash=0x63cebdfc27
+[2026-08-22 22:20:00,113: WARNING/ForkPoolWorker-16] 16:50:00.112  WATCHDOG    INC-f6fd65 · WatchdogAgent         ASSUMPTION BREACHED — Partial shipment from SUP‑21 must be received within 30 hours so that   observed=false expected=null
+[2026-08-22 22:20:00,117: WARNING/ForkPoolWorker-16] 16:50:00.117  TOOL        INC-f6fd65 · production.schedule   read schedule for COMP-104  component_id=COMP-104 count=3
+[2026-08-22 22:20:00,120: WARNING/ForkPoolWorker-16] 16:50:00.120  WATCHDOG    INC-f6fd65 · WatchdogAgent         assumption holding: Production schedule must have free capacity for at least 1,3  observed=3
+[2026-08-22 22:20:00,127: WARNING/ForkPoolWorker-16] 16:50:00.127  SYSTEM      INC-f6fd65 · IncidentRepository    incident saved at version 61  severity=critical status=replanning
+[2026-08-22 22:20:00,130: WARNING/ForkPoolWorker-16] 16:50:00.130  SYSTEM      INC-f6fd65 · AuditAgent            ledger #166: replan_triggered  actor=ReplanningAgent category=watchdog hash=0xe573478eab
+[2026-08-22 22:20:00,131: WARNING/ForkPoolWorker-16] 16:50:00.131  WATCHDOG    INC-f6fd65 · ReplanningAgent       REPLANNING from 'investigation' (replan #34) — a supplier commitment failed, so the recovery needs fresh quotes and a new supplier position before any plan can be rebuilt  breached=Partial shipment from SUP‑21 must be received within 30 hour
+[2026-08-22 22:20:00,131: WARNING/ForkPoolWorker-16] 16:50:00.131  WATCHDOG    WatchdogAgent                      sweep: 8 assumption(s) checked, 1 breached  replans_triggered=1
+[2026-08-22 22:20:00,148: WARNING/ForkPoolWorker-17] 16:50:00.147  SYSTEM      db                                 serialization conflict, retrying transaction  attempt=1 max_retries=3
+[2026-08-22 22:20:00,148: WARNING/ForkPoolWorker-17] 16:50:00.148  ERROR       Worker                             watchdog sweep failed  exception=RuntimeError detail=generator didn't stop

@@ -1,0 +1,92 @@
+[project]
+name = "twincouncil-backend"
+version = "0.1.0"
+description = "Autonomous multi-agent supply-chain disruption controller with adversarial plan testing"
+requires-python = ">=3.12,<3.13"
+
+dependencies = [
+    # --- API surface and live event delivery -------------------------------
+    "fastapi>=0.118",
+    "uvicorn[standard]>=0.37",
+    "websockets>=15.0",
+    "python-multipart>=0.0.20",
+
+    # --- Contracts: every feature boundary is a strict Pydantic model ------
+    "pydantic>=2.11",
+    "pydantic-settings>=2.7",
+
+    # --- Authoritative operational store -----------------------------------
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.14",
+
+    # --- Ephemeral coordination: event streams, deadlines, locks -----------
+    "redis>=5.2",
+
+    # --- Relationship queries: supplier -> component -> PO -> production ---
+    "neo4j>=5.27",
+
+    # --- Semantic memory over past incidents and supplier messages ---------
+    "chromadb>=1.0",
+
+    # --- Background compute: tournaments, solvers, watchdog checks ---------
+    "celery>=5.4",
+
+    # --- Agent orchestration and structured output -------------------------
+    # Cerebras is OpenAI-wire-compatible, so langchain-openai is the client.
+    "langgraph>=0.6",
+    "langgraph-checkpoint-postgres>=2.0",
+    "langchain>=0.3.27",
+    "langchain-core>=0.3.60",
+    "langchain-openai>=0.3",
+
+    # --- Deterministic calculation authority -------------------------------
+    # OR-Tools proves feasibility; it is never an LLM's opinion.
+    "ortools>=9.11",
+    # SimPy runs the digital twin as reproducible discrete events.
+    "simpy>=4.1",
+    "numpy>=2.1",
+
+    # --- ML: contradiction detection, reliability, demand anomaly ----------
+    "torch>=2.5",
+    "transformers>=4.46",
+    "sentence-transformers>=3.3",
+    "scikit-learn>=1.6",
+
+    # --- Document evidence -------------------------------------------------
+    "pytesseract>=0.3.13",
+    "pillow>=11.0",
+
+    # --- Auth: signup/login, session tokens --------------------------------
+    "pyjwt>=2.10",
+    "argon2-cffi>=23.1",
+    "email-validator>=2.2",
+
+    # --- Outbound HTTP: OSRM routing, Gmail, chain RPC ---------------------
+    "httpx>=0.28",
+    "web3>=7.6",
+
+    # --- Optional real Gmail adapter ---------------------------------------
+    "google-api-python-client>=2.155",
+    "google-auth-oauthlib>=1.2",
+
+    # --- Live terminal logging --------------------------------------------
+    "rich>=13.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "hypothesis>=6.122",
+    "httpx>=0.28",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

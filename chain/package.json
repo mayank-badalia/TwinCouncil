@@ -1,0 +1,12 @@
+{
+  "name": "twincouncil-chain",
+  "private": true,
+  "type": "commonjs",
+  "description": "Local Hardhat chain used only to anchor decision-receipt hashes. PostgreSQL remains the authoritative ledger.",
+  "scripts": {
+    "node": "hardhat node"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.17"
+  }
+}

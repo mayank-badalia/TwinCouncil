@@ -1,0 +1,10 @@
+.env
+secrets/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+artifacts/logs/*.jsonl
+chain/artifacts/
+chain/cache/
+.DS_Store

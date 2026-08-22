@@ -1,0 +1,6 @@
+pyproject.toml
+twincouncil_backend.egg-info/PKG-INFO
+twincouncil_backend.egg-info/SOURCES.txt
+twincouncil_backend.egg-info/dependency_links.txt
+twincouncil_backend.egg-info/requires.txt
+twincouncil_backend.egg-info/top_level.txt

@@ -1,0 +1,189 @@
+/*
+ * Deliberately minimal. The brief is explicit that the frontend's job is to
+ * make the core features usable and visible, not to be the point of the build.
+ * Dark by default because this is an operations console read under pressure,
+ * and the layout is responsive because broken-on-mobile is a defect.
+ */
+
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-2: #1c2128;
+  --border: #30363d;
+  --text: #e6edf3;
+  --dim: #8b949e;
+  --accent: #58a6ff;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+  --critical: #ff6b6b;
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+button {
+  font: inherit;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+button.danger { background: #6e2b28; border-color: #8b3a36; }
+button.ok { background: #1a7f37; border-color: #238636; color: #fff; }
+
+input, select, textarea {
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+a { color: var(--accent); }
+
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* The page never scrolls sideways. Wide content scrolls inside its own
+   container instead — see .table-wrap. */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+header.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+header.top h1 { font-size: 15px; margin: 0; letter-spacing: 0.3px; }
+header.top .spacer { flex: 1; }
+
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px;
+  background: var(--panel); border-bottom: 1px solid var(--border); }
+nav.tabs button { white-space: nowrap; font-size: 13px; }
+nav.tabs button.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+main { flex: 1; padding: 16px; max-width: 1500px; width: 100%; margin: 0 auto; }
+
+.grid { display: grid; gap: 14px; min-width: 0; }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.grid.three { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  /* Without min-width:0 a grid child refuses to shrink below its content,
+     which is what lets one wide table push the entire page sideways. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase;
+  letter-spacing: 0.6px; color: var(--dim); }
+
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* Long values — hashes, transaction ids — must wrap rather than force the
+   card wider than the viewport. An unbroken 64-character hash was pushing the
+   whole page into horizontal scroll on a phone. */
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0;
+  flex-wrap: wrap; }
+.kv span:first-child { color: var(--dim); flex: 0 1 auto; }
+.kv span:last-child { font-variant-numeric: tabular-nums; text-align: right;
+  min-width: 0; overflow-wrap: anywhere; }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.4px; border: 1px solid transparent;
+}
+.badge.critical { background: #5c1a1a; color: var(--critical); border-color: #8b3a36; }
+.badge.high { background: #5c3a12; color: var(--warn); border-color: #9e6a1e; }
+.badge.medium { background: #2d3f5c; color: var(--accent); }
+.badge.low, .badge.informational { background: var(--panel-2); color: var(--dim); }
+.badge.ok { background: #14361f; color: var(--ok); border-color: #238636; }
+.badge.bad { background: #5c1a1a; color: var(--bad); border-color: #8b3a36; }
+
+/* Wide tables scroll inside their own container; the page never scrolls
+   sideways, which is what breaks a console on a phone. */
+.table-wrap { overflow-x: auto; }
+/* Wide enough that columns stay readable and the table scrolls in its own
+   container, rather than compressing headers into unreadable fragments. */
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 660px; }
+th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+th { color: var(--dim); font-weight: 600; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.5px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.selected td { background: #12283f; }
+
+.feed {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11.5px;
+  background: #010409;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  height: 320px;
+  overflow-y: auto;
+  padding: 8px;
+}
+.feed div { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+.feed .k-agent { color: #d2a8ff; }
+.feed .k-tool { color: #e3b341; }
+.feed .k-llm { color: #ff7b72; }
+.feed .k-calculation { color: #7ee787; }
+.feed .k-plan { color: #79c0ff; }
+.feed .k-simulation { color: #ffa657; }
+.feed .k-scenario { color: #ff7b72; }
+.feed .k-execution { color: #7ee787; }
+.feed .k-policy { color: #e6edf3; }
+.feed .k-approval { color: #3fb950; }
+.feed .k-watchdog { color: #e3b341; }
+.feed .k-error { color: var(--bad); font-weight: 600; }
+.feed .k-observation { color: #79c0ff; }
+.feed .k-system, .feed .k-graph, .feed .k-memory, .feed .k-chain { color: var(--dim); }
+.feed .ts { color: #484f58; }
+
+.auth { max-width: 380px; margin: 60px auto; }
+.auth .card { padding: 22px; }
+.auth label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--dim); }
+
+.error { color: var(--bad); font-size: 13px; margin-top: 10px; }
+.muted { color: var(--dim); }
+.mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.small { font-size: 12px; }
+
+.bar { height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); }
+
+@media (max-width: 700px) {
+  main { padding: 10px; }
+  header.top { padding: 8px 10px; gap: 8px; }
+  header.top h1 { font-size: 13px; }
+  header.top .spacer { display: none; }
+  .feed { height: 220px; font-size: 10.5px; }
+  .kv { font-size: 12px; }
+  /* Stacked rather than side by side: a 12-character label and a 64-character
+     hash do not share a line usefully on a phone. */
+  .kv span:last-child { text-align: left; width: 100%; }
+}

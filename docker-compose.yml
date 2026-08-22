@@ -1,0 +1,80 @@
+# TwinCouncil data plane.
+#
+# Ownership rule from the spec: PostgreSQL owns authoritative state, Neo4j owns
+# relationship queries, Redis owns ephemeral events/deadlines, Chroma owns
+# optional semantic memory. Nothing here reasons; these are stores only.
+#
+# The API, Celery worker, Hardhat chain and Vite UI run on the host during
+# development so their logs stream live to the Python terminal (Step 1b).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tc-postgres
+    environment:
+      POSTGRES_USER: twincouncil
+      POSTGRES_PASSWORD: twincouncil
+      POSTGRES_DB: twincouncil
+    ports: ["5433:5432"]
+    volumes: [tc-pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      # Agents must never start against a half-initialised database.
+      test: ["CMD-SHELL", "pg_isready -U twincouncil -d twincouncil"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: tc-redis
+    # appendonly keeps watched-assumption deadlines across a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6380:6379"]
+    volumes: [tc-redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: tc-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/twincouncil
+      # Capped so the graph cannot starve the simulation workers on an 8GB VM.
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+    ports: ["7474:7474", "7687:7687"]
+    volumes: [tc-neo4jdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  chroma:
+    image: chromadb/chroma:1.0.21
+    container_name: tc-chroma
+    ports: ["8001:8000"]
+    volumes: [tc-chromadata:/data]
+    healthcheck:
+      # The Chroma image ships no curl or wget, so the previous shell probe
+      # could never pass and the container reported unhealthy while serving
+      # HTTP 200 perfectly well. Python is guaranteed present — it is what the
+      # server runs on.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat')"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  tc-pgdata:
+  tc-redisdata:
+  tc-neo4jdata:
+  tc-chromadata:
