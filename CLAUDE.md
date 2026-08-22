@@ -88,7 +88,7 @@ by `λ(1 − scenario_survival_rate)` with `λ = 0.30`. It is never an LLM's opi
 | — | Base app: config, logging, contracts, DB, sandbox | **Built** | 24 tables live; sandbox seeded and verified |
 | — | Auth (signup/login, per-user workspace) | **Built** | Argon2id hashing, JWT sessions, role-gated approvals, per-user activity trail |
 | — | FastAPI + WebSocket relay | **Built** | 18 endpoints; live agent feed relayed from Redis so worker activity is visible |
-| — | React + TypeScript UI (single workflow canvas) | **Built** | One page: a 24-node agent graph with live per-node status, click-through logs, per-node Markdown reports and a downloadable final verified verdict. The former six screens survive as detail panels beneath the canvas |
+| — | React + TypeScript UI (single workflow canvas) | **Built** | One light-themed page: a 24-node agent graph, colour-coded by stage, with live per-node status, pan/zoom, a minimap, stage filter chips, an execution timeline, a tabbed node inspector (Overview / Outputs / Activity), a Markdown report per agent and a downloadable final verified verdict. **Run all** works from an empty state — it scans first, then runs. The former screens open as sheets from the icon rail |
 | — | Celery worker + beat | **Built** | Watchdog sweep every 5 min, approval expiry every 10 |
 | — | Hardhat chain + public tunnel | **Built** | Receipts anchor for real; cloudflared publishes the app |
 | 1 | Supply-Chain Truth & Impact Radar | **COMPLETE** — all 5 sub-features, tested + goal-checked | Sentinel, Truth, Dependency Graph, Impact, Commander all live. Runs end to end, dedupes across monitoring passes |

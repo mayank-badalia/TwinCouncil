@@ -51,8 +51,8 @@ export function Story({
         <h3>Nothing is wrong right now</h3>
         <p className="small">
           TwinCouncil watches purchase orders for delays that would actually stop
-          production. Go to the Control Room and press <strong>Run Sentinel
-          scan</strong> to check the current position.
+          production. Press <strong>Run all agents</strong> in the header to
+          check the current position.
         </p>
       </div>
     );

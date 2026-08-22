@@ -175,14 +175,26 @@ TwinCouncil/
 ├── frontend/                  React 18 + TypeScript + Vite 6. Basic per the brief.
 │   ├── package.json           vite.config.ts allows .trycloudflare.com hosts.
 │   └── src/
-│       ├── App.tsx            Shell, tabs, session, batched live event feed.
-│       ├── styles.css         Minimal dark console. Tables scroll in their own
-│       │                      container; the page never scrolls sideways.
+│       ├── App.tsx            Shell: icon rail, header, stage chips, canvas,
+│       │                      inspector, timeline. The older feature screens
+│       │                      open as sheets from the rail rather than tabs.
+│       ├── styles.css         Light design system. One colour per pipeline
+│       │                      stage, reused by borders, chips and the minimap.
+│       │                      The event feed stays a dark terminal — it is a log.
 │       ├── lib/api.ts         Typed client + reconnecting WebSocket subscription.
-│       ├── components/EventFeed.tsx  Live feed; follows the tail unless scrolled.
-│       └── pages/             Auth, ControlRoom, IncidentWorkspace,
-│                              CouncilChamber, SimulationReplay, ApprovalConsole,
-│                              AuditTrail.
+│       ├── components/
+│       │   ├── EventFeed.tsx     Live feed; follows the tail unless scrolled.
+│       │   └── NodeInspector.tsx Right panel: Overview / Outputs / Activity,
+│       │                         plus the per-agent Markdown report download.
+│       └── pages/
+│           ├── Workflow.tsx    The canvas. `usePipeline` merges stored state
+│           │                   (what finished) with the live event stream (what
+│           │                   is running) — neither alone is both correct and
+│           │                   live. Also exports the execution timeline.
+│           ├── Story.tsx       Seven-stage plain-English narrative.
+│           └── …               Auth, ControlRoom, IncidentWorkspace,
+│                               CouncilChamber, SimulationReplay,
+│                               ApprovalConsole, AuditTrail.
 │
 ├── chain/                     Hardhat 2.22 local node for decision receipts.
 │   ├── hardhat.config.js      chainId 31337, instant mining.

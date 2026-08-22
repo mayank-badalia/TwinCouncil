@@ -20,3 +20,30 @@
 12:32:22 am [vite] (client) hmr update /src/App.tsx, /src/pages/Auth.tsx, /src/pages/ApprovalConsole.tsx, /src/pages/AuditTrail.tsx, /src/pages/SimulationReplay.tsx, /src/pages/CouncilChamber.tsx, /src/pages/ControlRoom.tsx, /src/pages/IncidentWorkspace.tsx, /src/components/EventFeed.tsx, /src/pages/Story.tsx
 12:33:06 am [vite] (client) hmr update /src/App.tsx
 12:33:41 am [vite] (client) hmr update /src/App.tsx
+2:44:56 am [vite] (client) hmr update /src/styles.css
+2:47:51 am [vite] (client) hmr update /src/pages/Workflow.tsx
+2:47:51 am [vite] (client) hmr invalidate /src/pages/Workflow.tsx Could not Fast Refresh (export removed)
+2:47:51 am [vite] (client) hmr update /src/App.tsx
+2:49:50 am [vite] (client) hmr update /src/App.tsx
+2:53:18 am [vite] (client) hmr update /src/pages/Workflow.tsx
+2:53:18 am [vite] (client) hmr invalidate /src/pages/Workflow.tsx Could not Fast Refresh ("KIND_LABEL" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:53:18 am [vite] (client) hmr update /src/App.tsx, /src/components/NodeInspector.tsx
+2:53:24 am [vite] (client) hmr update /src/pages/Workflow.tsx
+2:53:24 am [vite] (client) hmr invalidate /src/pages/Workflow.tsx Could not Fast Refresh ("KIND_LABEL" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:53:24 am [vite] (client) hmr update /src/App.tsx, /src/components/NodeInspector.tsx
+2:54:26 am [vite] (client) hmr update /src/pages/Workflow.tsx
+2:54:26 am [vite] (client) hmr invalidate /src/pages/Workflow.tsx Could not Fast Refresh ("KIND_LABEL" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:54:26 am [vite] (client) hmr update /src/App.tsx, /src/components/NodeInspector.tsx
+2:54:34 am [vite] (client) hmr update /src/pages/Workflow.tsx
+2:54:34 am [vite] (client) hmr invalidate /src/pages/Workflow.tsx Could not Fast Refresh ("KIND_LABEL" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:54:34 am [vite] (client) hmr update /src/App.tsx, /src/components/NodeInspector.tsx
+2:54:41 am [vite] (client) hmr update /src/pages/Workflow.tsx
+2:54:41 am [vite] (client) hmr invalidate /src/pages/Workflow.tsx Could not Fast Refresh ("KIND_LABEL" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:54:41 am [vite] (client) hmr update /src/App.tsx, /src/components/NodeInspector.tsx
+2:58:42 am [vite] (client) hmr update /src/pages/Story.tsx
+2:58:49 am [vite] (client) hmr update /src/pages/IncidentWorkspace.tsx
+2:59:00 am [vite] (client) hmr update /src/App.tsx
+2:59:07 am [vite] (client) hmr update /src/App.tsx
+2:59:14 am [vite] (client) hmr update /src/App.tsx
+2:59:19 am [vite] (client) hmr update /src/App.tsx
+2:59:28 am [vite] (client) hmr update /src/App.tsx

@@ -34,10 +34,10 @@ export function IncidentWorkspace({
     return () => window.clearInterval(timer);
   }, [load]);
 
-  if (!incidentId) return <div className="card muted">Select an incident in the Control Room.</div>;
+  if (!incidentId) return <div className="card muted">Pick an incident from the dropdown in the header.</div>;
   if (loadError && !data) return <div className="card">
     <div className="error">Could not load {incidentId}: {loadError}</div>
-    <div className="muted small">It may have been removed. Return to the Control Room and pick another.</div>
+    <div className="muted small">It may have been removed. Pick another from the header dropdown.</div>
   </div>;
   if (!data) return <div className="card muted">Loading incident…</div>;
 

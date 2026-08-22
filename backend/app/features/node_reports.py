@@ -73,10 +73,17 @@ def node_states(incident_id: str) -> dict[str, Any]:
     incident = repo.load_incident(incident_id)
 
     with session_scope() as session:
-        actions_seen = {
-            row.action for row in session.scalars(
-                select(AuditEntry).where(AuditEntry.incident_id == incident_id)
-            ).all()
+        audit_rows = session.scalars(
+            select(AuditEntry)
+            .where(AuditEntry.incident_id == incident_id)
+            .order_by(AuditEntry.sequence.asc())
+        ).all()
+        actions_seen = {row.action for row in audit_rows}
+        # Latest payload per action. Several nodes report figures the pipeline
+        # already sealed into the ledger; reading them back is cheaper than
+        # recomputing, and cannot disagree with the audit trail.
+        payload_for: dict[str, dict[str, Any]] = {
+            row.action: (row.payload or {}) for row in audit_rows
         }
         evidence = session.scalars(
             select(EvidenceRecord).where(EvidenceRecord.incident_id == incident_id)
@@ -180,8 +187,38 @@ def node_states(incident_id: str) -> dict[str, Any]:
                 f"inventing any figures"
             )
 
-        elif node.id in ("sourcing", "quotes") and done:
-            result = "Shortlisted qualified suppliers and normalised their prices"
+        # Qualification and quote interpretation both finish on the same ledger
+        # entry, but they answer different questions — who is eligible, and what
+        # their prices actually come to — so they report different halves of it.
+        elif node.id == "sourcing" and done:
+            collected = payload_for.get("quotes_collected", {})
+            rejected = collected.get("rejected_suppliers") or {}
+            usable = collected.get("usable_quotes", 0)
+            result = (
+                f"{usable} supplier(s) qualified"
+                + (f"; {len(rejected)} ruled out" if rejected else "")
+            )
+            detail = {
+                "qualified": usable,
+                "ruled_out": len(rejected),
+                "rejection_reasons": {
+                    supplier: "; ".join(reasons) if isinstance(reasons, list) else reasons
+                    for supplier, reasons in rejected.items()
+                },
+            }
+
+        elif node.id == "quotes" and done:
+            collected = payload_for.get("quotes_collected", {})
+            usable = collected.get("usable_quotes", 0)
+            available = collected.get("total_available", 0)
+            result = (
+                f"{usable} quote(s) normalised to a common unit; "
+                f"{available} units available in total"
+            )
+            detail = {
+                "quotes_normalised": usable,
+                "total_available_units": available,
+            }
 
         elif node.id in plans_by_node:
             plan = plans_by_node[node.id]
