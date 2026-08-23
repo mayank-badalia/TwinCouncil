@@ -68,9 +68,21 @@ by `λ(1 − scenario_survival_rate)` with `λ = 0.30`. It is never an LLM's opi
 
 1. **Python 3.12, not the system 3.14.** OR-Tools and torch publish no 3.14 wheels. Pinned
    in `pyproject.toml`.
-2. **Deployment: local Docker Compose + cloudflared tunnel, not Vercel.** The stack needs
-   persistent workers, three databases, long-running simulations and a local chain — none of
-   which run on Vercel's serverless functions. Decided with the user.
+2. **Deployment is split: frontend on Vercel, backend on the development machine.**
+   `https://twincouncil.vercel.app` serves the React build. The backend cannot go there and
+   this is not a configuration problem: Vercel's serverless functions hold no WebSocket
+   connections (the live agent feed needs one), the pipeline does its work in a background
+   thread *after* the HTTP response returns (serverless kills the process at that point), and
+   the stack needs PostgreSQL, Neo4j, Redis, a Celery worker and a local chain. The deployed
+   site therefore reaches the API through a Cloudflare quick tunnel.
+
+   **That tunnel is the weak link, and it is honest to say so.** Quick-tunnel hostnames
+   rotate on every restart and the site only works while the development machine is awake
+   with the stack running. Rather than requiring a redeploy each time, the API base is
+   resolved at call time — the login screen reports whether the backend is reachable and lets
+   the URL be corrected, storing the override in the browser. A permanently available
+   deployment would need the backend on an always-on host with managed Postgres, Redis and
+   Neo4j; that has not been done.
 3. **Ports shifted** (Postgres 5433, Redis 6380, Chroma 8001) to avoid colliding with
    anything already on the machine's default ports.
 4. **Policy engine in strict Python, not OPA.** The resource map ranks OPA higher for a
