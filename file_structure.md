@@ -15,7 +15,7 @@ TwinCouncil/
 ├── idea_feature.md            Given spec: idea, workflow, 5 core features. Not edited.
 ├── core_resoruces.md          Given spec: sub-features, agents, ranked resources. Not edited.
 │
-├── CLAUDE.md                  Project state, stack, feature + testing status, how to run.
+├── README.md                  Project state, stack, feature + testing status, how to run.
 ├── architecture.md            How the systems connect; store ownership; the one rule.
 ├── workflow.md                End-to-end and per-feature sequences, with real figures.
 ├── tech_stack.md              Every tool, why chosen, what it replaced, deviations.
