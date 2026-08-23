@@ -7,6 +7,10 @@
 # Machine-local frontend config: points at whichever tunnel is up right now.
 frontend/.env.local
 
+# ...but the production build default IS committed. Vite compiles VITE_*
+# values into the public bundle, so this file cannot hold a secret.
+!frontend/.env.production
+
 # Python
 .venv/
 __pycache__/

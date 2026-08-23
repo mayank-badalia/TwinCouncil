@@ -7,8 +7,45 @@
  * a handful of fields from each.
  */
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 const TOKEN_KEY = 'twincouncil.token';
+const API_BASE_KEY = 'twincouncil.apiBase';
+
+/**
+ * Where the API lives.
+ *
+ * Resolved at call time, not at module load, because the deployed frontend
+ * talks to a development tunnel whose hostname changes on every restart.
+ * Baking the URL into the bundle would mean redeploying the site each time the
+ * backend is restarted, so a value saved in the browser wins over the build
+ * -time default and can be changed from the UI.
+ */
+export function getApiBase(): string {
+  try {
+    const saved = localStorage.getItem(API_BASE_KEY);
+    if (saved) return saved.replace(/\/+$/, '');
+  } catch {
+    /* private browsing — fall through to the build-time default */
+  }
+  return (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+}
+
+export function setApiBase(url: string | null): void {
+  try {
+    if (url) localStorage.setItem(API_BASE_KEY, url.replace(/\/+$/, ''));
+    else localStorage.removeItem(API_BASE_KEY);
+  } catch {
+    /* nothing to do — the default still applies for this session */
+  }
+}
+
+/** True when the API location came from the browser rather than the build. */
+export function apiBaseIsOverridden(): boolean {
+  try {
+    return Boolean(localStorage.getItem(API_BASE_KEY));
+  } catch {
+    return false;
+  }
+}
 
 export type Severity = 'informational' | 'low' | 'medium' | 'high' | 'critical';
 
@@ -141,7 +178,7 @@ export function setToken(token: string | null): void {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await fetch(`${getApiBase()}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -240,7 +277,7 @@ export const api = {
  */
 export async function downloadFile(path: string, filename: string): Promise<void> {
   const token = getToken();
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await fetch(`${getApiBase()}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!response.ok) throw new Error(`download failed: ${response.status}`);
@@ -271,7 +308,7 @@ export function subscribeToEvents(
 
   const connect = () => {
     if (closed) return;
-    const url = BASE.replace(/^http/, 'ws') + '/ws/events';
+    const url = getApiBase().replace(/^http/, 'ws') + '/ws/events';
     socket = new WebSocket(url);
 
     socket.onopen = () => {

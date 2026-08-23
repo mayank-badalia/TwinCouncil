@@ -58,7 +58,13 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ],
-    allow_origin_regex=r"https://[a-z0-9-]+\.trycloudflare\.com",
+    # Tunnel hostnames rotate on every restart and Vercel mints a new
+    # deployment hostname per push, so both are matched by shape rather than
+    # listed. Neither grants access on its own — every endpoint still requires
+    # a bearer token.
+    allow_origin_regex=(
+        r"https://([a-z0-9-]+\.trycloudflare\.com|[a-z0-9-]+\.vercel\.app)"
+    ),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

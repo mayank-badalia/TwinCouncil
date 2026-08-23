@@ -1128,3 +1128,233 @@ DETAIL:  Key (incident_id)=(INC-5fdab8) is not present in table "incidents".
 03:05:12.733  APPROVAL    INC-bcba02 · ApprovalAgent         user-a@redacted.local recorded: REQUEST_SAFER  brief_id=BRF-b7c5a8 may_execute=false reopen_council=true
 03:05:12.748  SYSTEM      INC-bcba02 · IncidentRepository    incident saved at version 7  severity=critical status=replanning
 03:05:12.750  APPROVAL    INC-bcba02 · ReplanningAgent       approver asked for a revised plan — reopening the council with an added constraint  constraint=minimise supplier risk and concentration; the previous plan was rejected as too risky
+03:26:43.121  SYSTEM      INC-bcba02 · IncidentRepository    incident saved at version 8  severity=critical status=investigating
+03:26:43.123  AGENT       INC-bcba02 · InvestigationPlanner  iteration 1: scoring 4 open question(s)  partial_shipment={"value": 0.2612, "surprise": 0.55, "leverage": 0.95, "cost": 1} alternate_quotes={"value": 0.1639, "surprise": 0.85, "leverage": 0.9, "cost": 4} challenge_supplier={"value": 0.15, "surprise": 0.7, "leverage": 0.75, "cost": 2} recheck_tracking={"value": 0.0145, "surprise": 0.05, "leverage": 0.3, "cost": 1}
+03:26:43.126  AGENT       INC-bcba02 · InvestigationPlanner  asking: Can SUP-21 release a partial shipment of PO-7712 today?  workstream=original_supplier value=0.2612 tool_cost=1
+03:26:43.135  TOOL        INC-bcba02 · supplier.request_partial ask SUP-21 for partial on PO-7712  supplier_id=SUP-21 requested=500 offered=265 committed=false
+03:26:43.139  SYSTEM      INC-bcba02 · AuditAgent            ledger #16: partial_shipment_requested  actor=SupplierDiplomat category=investigation hash=0xad1e8095c3
+03:26:43.140  AGENT       INC-bcba02 · InvestigationPlanner  iteration 2: scoring 3 open question(s)  alternate_quotes={"value": 0.1639, "surprise": 0.85, "leverage": 0.9, "cost": 4} challenge_supplier={"value": 0.15, "surprise": 0.7, "leverage": 0.75, "cost": 2} recheck_tracking={"value": 0.0145, "surprise": 0.05, "leverage": 0.3, "cost": 1}
+03:26:43.140  AGENT       INC-bcba02 · InvestigationPlanner  asking: Which qualified suppliers can cover the 710-unit shortage, and on what terms?  workstream=alternate_sourcing value=0.1639 tool_cost=4
+03:26:43.144  TOOL        INC-bcba02 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:43.148  TOOL        INC-bcba02 · supplier.search       search suppliers for COMP-104  component_id=COMP-104 count=9
+03:26:43.151  GRAPH       DependencyGraphAgent               find alternate suppliers for COMP-104  component_id=COMP-104 candidates=6
+03:26:43.152  AGENT       INC-bcba02 · SupplierQualificationAgent 2 of 9 suppliers qualified for COMP-104; 0 beat the stockout clock unaided  qualified=["SUP-42", "SUP-63"] beats_stockout_clock=[] rejected={"SUP-37": "lead time 6d exceeds the 5.0d horizon in which material could still serve production", "SUP-55": "missing certification: IATF-16949", "SUP-71": "does not supply COMP-104", "SUP-88": "does not supply COMP-104", "SUP-94": "does not supply COMP-104", "SUP-102": "missing certification: IATF-16949", "SUP-115": "lead time 5d ...
+03:26:43.156  TOOL        INC-bcba02 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:43.156  AGENT       INC-bcba02 · RFQAgent              RFQ built for 710 units to 2 qualified supplier(s)  rfq_id=RFQ-7cce75 recipients=["SUP-42", "SUP-63"] minimum_acceptable=177
+03:26:43.163  TOOL        INC-bcba02 · rfq.send              RFQ to SUP-42 for 710 x COMP-104  supplier_id=SUP-42 quantity=710 outcome=quoted qty=600 currency=USD
+03:26:43.164  AGENT       INC-bcba02 · QuoteInterpreter      SUP-42 quote needs clarification  issues=["no quote validity period stated"]
+03:26:43.169  CALCULATION INC-bcba02 · ReliabilityModel      SUP-42 reliability 88%  basis=model promised_days=4.0
+03:26:43.174  TOOL        INC-bcba02 · supplier.send_message message SUP-42  supplier_id=SUP-42 channel=simulator
+03:26:43.174  AGENT       INC-bcba02 · QuoteInterpreter      requesting clarification from SUP-42  issues=["no quote validity period stated"]
+03:26:43.175  AGENT       INC-bcba02 · QuoteInterpreter      SUP-42 quote clarified and now comparable  resolved=["no quote validity period stated"] still_open=[]
+03:26:43.183  TOOL        INC-bcba02 · rfq.send              RFQ to SUP-63 for 710 x COMP-104  supplier_id=SUP-63 quantity=710 outcome=quoted qty=500 currency=INR
+03:26:43.188  CALCULATION INC-bcba02 · ReliabilityModel      SUP-63 reliability 88%  basis=model promised_days=3.0
+03:26:43.189  AGENT       INC-bcba02 · RFQAgent              dispatching RFQ to 2 qualified supplier(s)  rfq_id=RFQ-7cce75
+03:26:43.190  AGENT       INC-bcba02 · QuoteInterpreter      2 usable quote(s) covering 1100 units  quotes=[{"supplier": "SUP-42", "qty": 600, "inr_per_unit": 132.85, "days": 4.0, "reliability": 0.88}, {"supplier": "SUP-63", "qty": 500, "inr_per_unit": 163.72, "days": 3.0, "reliability": 0.88}] shortfall_vs_required=0
+03:26:43.194  SYSTEM      INC-bcba02 · AuditAgent            ledger #17: quotes_collected  actor=RFQAgent category=investigation hash=0xae8308ef0a
+03:26:43.195  AGENT       INC-bcba02 · InvestigationPlanner  shortage is coverable, but the original supplier has only hedged — continuing to establish what it will actually commit to  partial_offered=265 committed=false
+03:26:43.196  AGENT       INC-bcba02 · InvestigationPlanner  iteration 3: scoring 2 open question(s)  challenge_supplier={"value": 0.15, "surprise": 0.7, "leverage": 0.75, "cost": 2} recheck_tracking={"value": 0.0145, "surprise": 0.05, "leverage": 0.3, "cost": 1}
+03:26:43.196  AGENT       INC-bcba02 · InvestigationPlanner  asking: What will SUP-21 commit to when confronted with the tracking record?  workstream=original_supplier value=0.15 tool_cost=2
+03:26:43.199  TOOL        INC-bcba02 · supplier.messages     read supplier inbox  supplier_id=null po_id=PO-7712 count=6
+03:26:43.202  TOOL        INC-bcba02 · tracking.read         read tracking for PO-7712  po_id=PO-7712 events=2 moved=false
+03:26:43.644  LLM         INC-bcba02 · EvidenceAgent         gemma-4-31b returned ExtractedPromise  model=gemma-4-31b fields=11
+03:26:43.648  AGENT       INC-bcba02 · EvidenceAgent         promise extracted from MSG-9001: vague  supplier=SUP-21 quantity=null specificity=0.1 missing=4 dates_stated=true
+03:26:44.342  LLM         INC-bcba02 · SupplierDiplomat      gpt-oss-120b returned ChallengeDraft  model=gpt-oss-120b fields=3
+03:26:44.346  AGENT       INC-bcba02 · SupplierDiplomat      challenge drafted for SUP-21 (evidence-backed contradiction)  contradicted=true deadline_hours=4.0 words=59
+03:26:44.355  TOOL        INC-bcba02 · supplier.send_message message SUP-21  supplier_id=SUP-21 channel=simulator
+03:26:44.363  TOOL        INC-bcba02 · supplier.challenge    challenge SUP-21 on PO-7712  supplier_id=SUP-21 admitted=true
+03:26:44.368  SYSTEM      INC-bcba02 · AuditAgent            ledger #18: supplier_challenged  actor=SupplierDiplomat category=investigation hash=0xf2120e529d
+03:26:44.369  AGENT       INC-bcba02 · InvestigationPlanner  stopping: shortage is coverable and the original supplier's position is firm  available=1100 needed=710
+03:26:44.370  AGENT       INC-bcba02 · InvestigationPlanner  value-of-information loop for INC-bcba02  budget=18
+03:26:44.384  SYSTEM      INC-bcba02 · IncidentRepository    incident saved at version 9  severity=critical status=planning
+03:26:44.385  AGENT       INC-bcba02 · InvestigationPlanner  investigation complete: 3 asked, 0 skipped, confidence 69%  incident_id=INC-bcba02 confidence=0.6899 tool_calls_used=14 questions_asked=["partial_shipment", "alternate_quotes", "challenge_supplier"] questions_skipped=[] usable_quotes=2
+03:26:44.388  TOOL        INC-bcba02 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:44.393  PLAN        INC-bcba02 · CouncilChair          convening council CR-b54f2b — four planners, one frozen snapshot  shortage=710 quotes=2 orders=3
+03:26:45.344  LLM         INC-bcba02 · Hybrid Planner        gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:45.346  PLAN        INC-bcba02 · Hybrid Planner        strategy chosen: Combine existing stock, safety buffer, a partial hedged shipment from SUP‑21, and a single expedited order from SUP‑42 while delaying low‑priority PROD‑926  safety_stock=true rescheduling=true max_suppliers=2 prefer_partial=true key_risk=The uncommitted partial shipment from SUP‑21 may not materialise, leaving a resi
+03:26:45.348  CALCULATION INC-bcba02 · Optimiser     solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:45.349  CALCULATION INC-bcba02 · Optimiser     OPTIMAL: 2 supplier(s), INR 97,000 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-63": 500, "SUP-21#partial": 210} safety_used=0 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:45.420  LLM         INC-bcba02 · Supplier-Risk Planner gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:45.422  PLAN        INC-bcba02 · Supplier-Risk Planner strategy chosen: Diversify procurement across multiple new suppliers, avoid the contradictory partial shipment, use safety stock, and allow low‑priority production rescheduling  safety_stock=true rescheduling=true max_suppliers=null prefer_partial=false key_risk=If the remaining external suppliers (SUP‑42, SUP‑63) fail to deliver the needed 
+03:26:45.425  CALCULATION INC-bcba02 · Optimiser solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:45.426  CALCULATION INC-bcba02 · Optimiser OPTIMAL: 3 supplier(s), INR 109,450 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-42": 250, "SUP-63": 300, "SUP-21#partial": 10} safety_used=150 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:45.670  LLM         INC-bcba02 · Cost Planner          gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:45.674  PLAN        INC-bcba02 · Cost Planner          strategy chosen: Use safety buffer to meet immediate high‑priority demand, accept SUP‑21 partial shipment, source remaining units from SUP‑42, delay low‑priority production  safety_stock=true rescheduling=true max_suppliers=2 prefer_partial=true key_risk=The partial shipment from SUP‑21 is not guaranteed; if it fails, the high‑priori
+03:26:45.681  CALCULATION INC-bcba02 · Optimiser       solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:45.683  CALCULATION INC-bcba02 · Optimiser       OPTIMAL: 2 supplier(s), INR 87,980 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-63": 445, "SUP-21#partial": 265} safety_used=0 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:45.788  LLM         INC-bcba02 · Continuity Planner    gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:45.791  PLAN        INC-bcba02 · Continuity Planner    strategy chosen: Use safety buffer plus the hedged partial shipment from SUP‑21 to cover high‑priority demand, with a backup order from a fast external supplier if needed  safety_stock=true rescheduling=false max_suppliers=2 prefer_partial=true key_risk=If the uncommitted partial shipment from SUP‑21 does not materialise, the safety
+03:26:45.796  CALCULATION INC-bcba02 · Optimiser solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:45.798  CALCULATION INC-bcba02 · Optimiser OPTIMAL: 2 supplier(s), INR 97,000 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-63": 500, "SUP-21#partial": 265} safety_used=0 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:45.801  PLAN        INC-bcba02 · CouncilChair          four planners deliberating in parallel
+03:26:45.813  PLAN        INC-bcba02 · FeasibilityValidator  cost plan CERTIFIED: INR 87,980, 8 checks passed  plan_id=PLAN-478c0b suppliers=2 concentration=0.6268 approvals=[]
+03:26:45.822  SYSTEM      INC-bcba02 · AuditAgent            ledger #19: plan_compiled  actor=CouncilChair category=planning hash=0x69232c3253
+03:26:45.830  PLAN        INC-bcba02 · FeasibilityValidator  continuity plan CERTIFIED: INR 97,000, 8 checks passed  plan_id=PLAN-388439 suppliers=2 concentration=0.6536 approvals=[]
+03:26:45.836  SYSTEM      INC-bcba02 · AuditAgent            ledger #20: plan_compiled  actor=CouncilChair category=planning hash=0x085ecad5d5
+03:26:45.842  PLAN        INC-bcba02 · FeasibilityValidator  supplier_risk plan CERTIFIED: INR 109,450, 8 checks passed  plan_id=PLAN-6e1e66 suppliers=3 concentration=0.5357 approvals=["plant_manager"]
+03:26:45.846  SYSTEM      INC-bcba02 · AuditAgent            ledger #21: plan_compiled  actor=CouncilChair category=planning hash=0xec7d25dfe1
+03:26:45.851  PLAN        INC-bcba02 · FeasibilityValidator  hybrid plan CERTIFIED: INR 97,000, 8 checks passed  plan_id=PLAN-0e2a48 suppliers=2 concentration=0.7042 approvals=[]
+03:26:45.854  SYSTEM      INC-bcba02 · AuditAgent            ledger #22: plan_compiled  actor=CouncilChair category=planning hash=0x62cd1cb16c
+03:26:45.855  PLAN        INC-bcba02 · CouncilChair          council complete: 4 of 4 plans certified feasible  certified=[{"planner": "cost", "cost": 87980.0, "suppliers": 2, "approvals": []}, {"planner": "continuity", "cost": 97000.0, "suppliers": 2, "approvals": []}, {"planner": "supplier_risk", "cost": 109450.0, "suppliers": 3, "approvals": ["plant_manager"]}, {"planner": "hybrid", "cost": 97000.0, "suppliers": 2, "approvals": []}] rejected=[]
+03:26:45.858  TOOL        INC-bcba02 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:46.812  LLM         INC-bcba02 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:46.815  AGENT       INC-bcba02 · AssumptionMiner       cost plan: 6 assumptions (2 structural, 4 mined)  plan_id=PLAN-478c0b high_criticality=5 dropped=[]
+03:26:47.936  LLM         INC-bcba02 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:47.939  AGENT       INC-bcba02 · AssumptionMiner       continuity plan: 6 assumptions (2 structural, 4 mined)  plan_id=PLAN-388439 high_criticality=4 dropped=[]
+03:26:49.379  SYSTEM      seed                               rebuilding simulated supply chain  seed=20260822
+03:26:49.562  LLM         INC-bcba02 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:49.563  AGENT       INC-bcba02 · AssumptionMiner       supplier_risk plan: 9 assumptions (5 structural, 4 mined)  plan_id=PLAN-6e1e66 high_criticality=7 dropped=[]
+03:26:49.740  SYSTEM      seed                               simulated supply chain ready  suppliers=10 components=20 purchase_orders=20 production_orders=5 inventory_records=40 tracking_events=2
+03:26:49.752  GRAPH       DependencyGraph                    constraints ensured
+03:26:49.770  GRAPH       DependencyGraph                    rebuilding dependency graph  capabilities=60 suppliers=10 components=20 purchase_orders=20 production_orders=5
+03:26:49.771  SYSTEM      API                                sandbox reset to seeded state  suppliers=10 components=20 purchase_orders=20 production_orders=5 inventory_records=40 tracking_events=2
+03:26:51.335  LLM         INC-bcba02 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:51.338  AGENT       INC-bcba02 · AssumptionMiner       hybrid plan: 5 assumptions (2 structural, 3 mined)  plan_id=PLAN-0e2a48 high_criticality=5 dropped=["Supplier SUP\u201121 will accept the partial\u2011shipment r (unverifiable tool 'supplier.messages, tracking.read')"]
+03:26:51.341  SIMULATION  INC-bcba02 · AssumptionMiner       extracting assumptions from 4 plans
+03:26:51.555  AGENT       SentinelAgent                      monitoring pass: 1 delayed order(s) to assess  orders=["PO-7712"]
+03:26:51.564  TOOL        inventory.read                     read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:51.570  TOOL        production.schedule                read schedule for COMP-104  component_id=COMP-104 count=3
+03:26:51.578  TOOL        consumption.history                read 120d consumption for COMP-104  component_id=COMP-104 points=120
+03:26:51.584  TOOL        purchase_order.list                list open POs for COMP-104  component_id=COMP-104 count=1
+03:26:51.586  AGENT       SentinelAgent                      scanning COMP-104  component_id=COMP-104
+03:26:51.592  TOOL        purchase_order.read                read PO-7712  po_id=PO-7712
+03:26:51.597  TOOL        tracking.read                      read tracking for PO-7712  po_id=PO-7712 events=2 moved=false
+03:26:51.601  TOOL        supplier.messages                  read supplier inbox  supplier_id=null po_id=PO-7712 count=2
+03:26:51.602  CALCULATION TruthAgent                         resolved conflicting readings for COMP-104.usable_stock  chosen=warehouse=390 rejected=erp=800 confidence_gap=0.639
+03:26:51.654  CALCULATION TruthEngine                        asserted dispatch contradicted by tracking evidence  nli_label=contradiction nli_score=0.7695 verdict=contradicted
+03:26:51.656  CALCULATION TruthAgent                         supplier dispatch claim contradicted by carrier evidence  supplier_ref=MSG-9001 reason=supplier asserts dispatch but carrier shows 'no_scan' with no pickup scan (2.0h since last scan)
+03:26:51.658  GRAPH       DependencyGraphAgent               traverse downstream of COMP-104  component_id=COMP-104 orders=3
+03:26:51.660  GRAPH       DependencyGraphAgent               find alternate suppliers for COMP-104  component_id=COMP-104 candidates=6
+03:26:51.701  CALCULATION ProductionImpactAgent              stockout clock for COMP-104  usable=390 safety=150 raw_days=4.33 safe_days=2.67 hours_to_safety_breach=64.0 orders_at_risk=3
+03:26:51.702  CALCULATION IncidentCommander                  severity assessed as critical  score=9 reasons=4
+03:26:51.705  TOOL        budget.read                        read procurement budget
+03:26:51.710  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 1  severity=critical status=detected
+03:26:51.721  SYSTEM      INC-af7428 · AuditAgent            ledger #0: incident_opened  actor=SentinelAgent category=incident hash=0x0eb430e500
+03:26:51.723  SYSTEM      INC-af7428 · AuditAgent            ledger #1: contradiction_recorded  actor=TruthAgent category=evidence hash=0xe5c25c3a7d
+03:26:51.726  SYSTEM      INC-af7428 · AuditAgent            ledger #2: contradiction_recorded  actor=TruthAgent category=evidence hash=0xc5a4a9b63b
+03:26:51.727  OBSERVATION INC-af7428 · SentinelAgent         INCIDENT OPENED — CRITICAL on COMP-104  hours_to_breach=64.0 units_at_risk=950 value_at_risk=4430000.0 confidence=0.7998
+03:26:52.918  LLM         INC-af7428 · IncidentCommander     gpt-oss-120b returned CommanderDecision  model=gpt-oss-120b fields=5
+03:26:52.923  AGENT       INC-af7428 · IncidentCommander     route: investigate with 5 investigation task(s)  route=investigate high_impact_tasks=2 missing=5
+03:26:52.936  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 2  severity=critical status=investigating
+03:26:52.947  SYSTEM      INC-af7428 · AuditAgent            ledger #3: investigation_planned  actor=IncidentCommander category=incident hash=0xcd950e4738
+03:26:53.087  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 3  severity=critical status=investigating
+03:26:53.088  AGENT       INC-af7428 · InvestigationPlanner  iteration 1: scoring 4 open question(s)  partial_shipment={"value": 0.2612, "surprise": 0.55, "leverage": 0.95, "cost": 1} alternate_quotes={"value": 0.1639, "surprise": 0.85, "leverage": 0.9, "cost": 4} challenge_supplier={"value": 0.15, "surprise": 0.7, "leverage": 0.75, "cost": 2} recheck_tracking={"value": 0.0145, "surprise": 0.05, "leverage": 0.3, "cost": 1}
+03:26:53.090  AGENT       INC-af7428 · InvestigationPlanner  asking: Can SUP-21 release a partial shipment of PO-7712 today?  workstream=original_supplier value=0.2612 tool_cost=1
+03:26:53.099  TOOL        INC-af7428 · supplier.request_partial ask SUP-21 for partial on PO-7712  supplier_id=SUP-21 requested=500 offered=265 committed=false
+03:26:53.104  SYSTEM      INC-af7428 · AuditAgent            ledger #4: partial_shipment_requested  actor=SupplierDiplomat category=investigation hash=0x194ad57136
+03:26:53.105  AGENT       INC-af7428 · InvestigationPlanner  iteration 2: scoring 3 open question(s)  alternate_quotes={"value": 0.1639, "surprise": 0.85, "leverage": 0.9, "cost": 4} challenge_supplier={"value": 0.15, "surprise": 0.7, "leverage": 0.75, "cost": 2} recheck_tracking={"value": 0.0145, "surprise": 0.05, "leverage": 0.3, "cost": 1}
+03:26:53.106  AGENT       INC-af7428 · InvestigationPlanner  asking: Which qualified suppliers can cover the 710-unit shortage, and on what terms?  workstream=alternate_sourcing value=0.1639 tool_cost=4
+03:26:53.110  TOOL        INC-af7428 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:53.113  TOOL        INC-af7428 · supplier.search       search suppliers for COMP-104  component_id=COMP-104 count=9
+03:26:53.116  GRAPH       DependencyGraphAgent               find alternate suppliers for COMP-104  component_id=COMP-104 candidates=6
+03:26:53.117  AGENT       INC-af7428 · SupplierQualificationAgent 2 of 9 suppliers qualified for COMP-104; 0 beat the stockout clock unaided  qualified=["SUP-42", "SUP-63"] beats_stockout_clock=[] rejected={"SUP-37": "lead time 6d exceeds the 5.0d horizon in which material could still serve production", "SUP-55": "missing certification: IATF-16949", "SUP-71": "does not supply COMP-104", "SUP-88": "does not supply COMP-104", "SUP-94": "does not supply COMP-104", "SUP-102": "missing certification: IATF-16949", "SUP-115": "lead time 5d ...
+03:26:53.120  TOOL        INC-af7428 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:53.121  AGENT       INC-af7428 · RFQAgent              RFQ built for 710 units to 2 qualified supplier(s)  rfq_id=RFQ-7db5ba recipients=["SUP-42", "SUP-63"] minimum_acceptable=177
+03:26:53.128  TOOL        INC-af7428 · rfq.send              RFQ to SUP-42 for 710 x COMP-104  supplier_id=SUP-42 quantity=710 outcome=quoted qty=600 currency=USD
+03:26:53.129  AGENT       INC-af7428 · QuoteInterpreter      SUP-42 quote needs clarification  issues=["no quote validity period stated"]
+03:26:53.135  CALCULATION INC-af7428 · ReliabilityModel      SUP-42 reliability 88%  basis=model promised_days=4.0
+03:26:53.141  TOOL        INC-af7428 · supplier.send_message message SUP-42  supplier_id=SUP-42 channel=simulator
+03:26:53.142  AGENT       INC-af7428 · QuoteInterpreter      requesting clarification from SUP-42  issues=["no quote validity period stated"]
+03:26:53.143  AGENT       INC-af7428 · QuoteInterpreter      SUP-42 quote clarified and now comparable  resolved=["no quote validity period stated"] still_open=[]
+03:26:53.151  TOOL        INC-af7428 · rfq.send              RFQ to SUP-63 for 710 x COMP-104  supplier_id=SUP-63 quantity=710 outcome=quoted qty=500 currency=INR
+03:26:53.155  CALCULATION INC-af7428 · ReliabilityModel      SUP-63 reliability 88%  basis=model promised_days=3.0
+03:26:53.156  AGENT       INC-af7428 · RFQAgent              dispatching RFQ to 2 qualified supplier(s)  rfq_id=RFQ-7db5ba
+03:26:53.157  AGENT       INC-af7428 · QuoteInterpreter      2 usable quote(s) covering 1100 units  quotes=[{"supplier": "SUP-42", "qty": 600, "inr_per_unit": 132.85, "days": 4.0, "reliability": 0.88}, {"supplier": "SUP-63", "qty": 500, "inr_per_unit": 163.72, "days": 3.0, "reliability": 0.88}] shortfall_vs_required=0
+03:26:53.162  SYSTEM      INC-af7428 · AuditAgent            ledger #5: quotes_collected  actor=RFQAgent category=investigation hash=0x7e59c73044
+03:26:53.162  AGENT       INC-af7428 · InvestigationPlanner  shortage is coverable, but the original supplier has only hedged — continuing to establish what it will actually commit to  partial_offered=265 committed=false
+03:26:53.163  AGENT       INC-af7428 · InvestigationPlanner  iteration 3: scoring 2 open question(s)  challenge_supplier={"value": 0.15, "surprise": 0.7, "leverage": 0.75, "cost": 2} recheck_tracking={"value": 0.0145, "surprise": 0.05, "leverage": 0.3, "cost": 1}
+03:26:53.164  AGENT       INC-af7428 · InvestigationPlanner  asking: What will SUP-21 commit to when confronted with the tracking record?  workstream=original_supplier value=0.15 tool_cost=2
+03:26:53.167  TOOL        INC-af7428 · supplier.messages     read supplier inbox  supplier_id=null po_id=PO-7712 count=3
+03:26:53.170  TOOL        INC-af7428 · tracking.read         read tracking for PO-7712  po_id=PO-7712 events=2 moved=false
+03:26:53.270  LLM         INC-bcba02 · RedTeamAgent          gpt-oss-120b returned RedTeamOutput  model=gpt-oss-120b fields=1
+03:26:53.271  SCENARIO    INC-bcba02 · ScenarioValidator     scenario set frozen: 37 accepted, 12 rejected  types=["approval_delayed", "demand_spike", "expedite_unavailable", "inventory_corrected_down", "production_priority_changed", "quality_cert_rejected", "route_unavailable", "supplier_delay_extended", "supplier_quantity_reduced", "supplier_withdraws_quote", "tracking_contradiction"] rejections=[{"type": "expedite_unavailable", "reason": "duplicate of an attack already in the set"}, {"type": "expe...
+03:26:53.276  SYSTEM      INC-bcba02 · AuditAgent            ledger #0: scenario_set_frozen  actor=RedTeamAgent category=tournament hash=0x05413a9b56
+03:26:53.353  SIMULATION  INC-bcba02 · SimulationController  digital twin complete: 456 runs, 113 survived  plans=4 scenarios=37 trials_per_pair=3 survival_rate=0.2478
+03:26:53.354  SIMULATION  INC-bcba02 · SimulationController  4 plans x 37 scenarios x 3 trials
+03:26:53.355  SIMULATION  INC-bcba02 · OutcomeAnalyst        scored 4 plans across 456 simulation runs  PLAN-478c0b={"base": 54.84, "survival": "29%", "penalty": -21.32, "final": 33.52} PLAN-388439={"base": 63.03, "survival": "31%", "penalty": -20.79, "final": 42.24} PLAN-6e1e66={"base": 54.83, "survival": "9%", "penalty": -27.37, "final": 27.46} PLAN-0e2a48={"base": 37.55, "survival": "31%", "penalty": -20.79, "final": 16.76}
+03:26:53.356  SIMULATION  INC-bcba02 · JudgeAgent            supplier_risk plan excluded: survives only 9% of futures  minimum=0.15 final_score=27.46
+03:26:53.586  LLM         INC-af7428 · EvidenceAgent         gemma-4-31b returned ExtractedPromise  model=gemma-4-31b fields=11
+03:26:53.590  AGENT       INC-af7428 · EvidenceAgent         promise extracted from MSG-9001: vague  supplier=SUP-21 quantity=null specificity=0.1 missing=4 dates_stated=true
+03:26:54.022  LLM         INC-bcba02 · ExplanationAgent      gpt-oss-120b returned PlanComparison  model=gpt-oss-120b fields=4
+03:26:54.056  ERROR       INC-bcba02 · Pipeline              pipeline failed: (psycopg.errors.ForeignKeyViolation) insert or update on table "tournaments" violates foreign key constraint "tournaments_incident_id_fkey"
+DETAIL:  Key (incident_id)=(INC-bcba02) is not present in table "incidents".
+[SQL: INSERT INTO tournaments (id, incident_id, council_run_id, scenario_set_id, seed, selected_plan_id, total_runs, duration_ms, payload, created_at) VALUES (%(id)s::VARCHAR, %(incident_id)s::VARCHAR, %(council_run_id)s::VARCHAR, %(scenario_set_id)s::VARCHAR, %(seed)s::INTEGER, %(selected_plan_id)s::VARCHAR, %(total_runs)s::INTEGER, %(duration_ms)s, %(payload)s::JSONB, %(created_at)s::TIMESTAMP WITH TIME ZONE)]
+
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+03:26:54.209  LLM         INC-af7428 · SupplierDiplomat      gpt-oss-120b returned ChallengeDraft  model=gpt-oss-120b fields=3
+03:26:54.213  AGENT       INC-af7428 · SupplierDiplomat      challenge drafted for SUP-21 (evidence-backed contradiction)  contradicted=true deadline_hours=4.0 words=69
+03:26:54.226  TOOL        INC-af7428 · supplier.send_message message SUP-21  supplier_id=SUP-21 channel=simulator
+03:26:54.242  TOOL        INC-af7428 · supplier.challenge    challenge SUP-21 on PO-7712  supplier_id=SUP-21 admitted=true
+03:26:54.250  SYSTEM      INC-af7428 · AuditAgent            ledger #6: supplier_challenged  actor=SupplierDiplomat category=investigation hash=0x66354f53a8
+03:26:54.251  AGENT       INC-af7428 · InvestigationPlanner  stopping: shortage is coverable and the original supplier's position is firm  available=1100 needed=710
+03:26:54.252  AGENT       INC-af7428 · InvestigationPlanner  value-of-information loop for INC-af7428  budget=25
+03:26:54.266  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 4  severity=critical status=planning
+03:26:54.268  AGENT       INC-af7428 · InvestigationPlanner  investigation complete: 3 asked, 0 skipped, confidence 73%  incident_id=INC-af7428 confidence=0.7265 tool_calls_used=7 questions_asked=["partial_shipment", "alternate_quotes", "challenge_supplier"] questions_skipped=[] usable_quotes=2
+03:26:54.272  TOOL        INC-af7428 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:54.278  PLAN        INC-af7428 · CouncilChair          convening council CR-980370 — four planners, one frozen snapshot  shortage=710 quotes=2 orders=3
+03:26:55.276  LLM         INC-af7428 · Continuity Planner    gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:55.280  PLAN        INC-af7428 · Continuity Planner    strategy chosen: Split‑source fast, over‑procure with partial from SUP‑21 and expedited orders from SUP‑42/63; avoid using safety buffer; delay low‑priority production  safety_stock=false rescheduling=true max_suppliers=null prefer_partial=true key_risk=The partial shipment from SUP‑21 is uncommitted; if it does not materialise the 
+03:26:55.285  CALCULATION INC-af7428 · Optimiser solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:55.287  CALCULATION INC-af7428 · Optimiser OPTIMAL: 3 supplier(s), INR 188,800 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-42": 600, "SUP-63": 500, "SUP-21#partial": 265} safety_used=0 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:55.290  LLM         INC-af7428 · Hybrid Planner        gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:55.292  PLAN        INC-af7428 · Hybrid Planner        strategy chosen: Combine immediate safety‑stock buffer for the highest‑priority line, use the hedged partial shipment from SUP‑21 as a quick fill, and secure the bulk of needed units from SUP‑63 while allowing the low‑priority PROD‑926 to be rescheduled  safety_stock=true rescheduling=true max_suppliers=2 prefer_partial=true key_risk=The partial shipment from SUP‑21 is only hedged and not contractually guaranteed
+03:26:55.296  CALCULATION INC-af7428 · Optimiser     solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:55.299  CALCULATION INC-af7428 · Optimiser     OPTIMAL: 2 supplier(s), INR 97,000 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-63": 500, "SUP-21#partial": 210} safety_used=0 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:55.547  LLM         INC-af7428 · Cost Planner          gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:55.551  PLAN        INC-af7428 · Cost Planner          strategy chosen: Use safety buffer, accept partial from SUP‑21, source remainder from low‑cost SUP‑42, allow low‑priority rescheduling  safety_stock=true rescheduling=true max_suppliers=2 prefer_partial=true key_risk=The partial shipment from SUP‑21 is only hedged and not committed; if it is not 
+03:26:55.556  CALCULATION INC-af7428 · Optimiser       solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:55.560  CALCULATION INC-af7428 · Optimiser       OPTIMAL: 2 supplier(s), INR 87,980 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-63": 445, "SUP-21#partial": 265} safety_used=0 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:55.677  LLM         INC-af7428 · Supplier-Risk Planner gpt-oss-120b returned StrategyChoice  model=gpt-oss-120b fields=7
+03:26:55.681  PLAN        INC-af7428 · Supplier-Risk Planner strategy chosen: Diversify external sourcing across all available verified suppliers, use internal safety stock, avoid uncommitted partial shipments, and allow low‑priority production rescheduling  safety_stock=true rescheduling=true max_suppliers=null prefer_partial=false key_risk=If the limited external suppliers (SUP‑42 and SUP‑63) fail to deliver on time or
+03:26:55.687  CALCULATION INC-af7428 · Optimiser solving allocation model  suppliers=3 orders=3 status=OPTIMAL
+03:26:55.690  CALCULATION INC-af7428 · Optimiser OPTIMAL: 3 supplier(s), INR 109,450 , 3 order(s) protected  status=OPTIMAL feasible=true allocations={"SUP-42": 250, "SUP-63": 300, "SUP-21#partial": 10} safety_used=150 protected=["PROD-882", "PROD-914", "PROD-926"] delayed=[]
+03:26:55.694  PLAN        INC-af7428 · CouncilChair          four planners deliberating in parallel
+03:26:55.706  PLAN        INC-af7428 · FeasibilityValidator  cost plan CERTIFIED: INR 87,980, 8 checks passed  plan_id=PLAN-b2825d suppliers=2 concentration=0.6268 approvals=[]
+03:26:55.716  SYSTEM      INC-af7428 · AuditAgent            ledger #7: plan_compiled  actor=CouncilChair category=planning hash=0x3a6c78c114
+03:26:55.730  PLAN        INC-af7428 · FeasibilityValidator  continuity plan CERTIFIED: INR 188,800, 8 checks passed  plan_id=PLAN-779844 suppliers=3 concentration=0.4396 approvals=["procurement_manager"]
+03:26:55.742  SYSTEM      INC-af7428 · AuditAgent            ledger #8: plan_compiled  actor=CouncilChair category=planning hash=0x1065384b76
+03:26:55.750  PLAN        INC-af7428 · FeasibilityValidator  supplier_risk plan CERTIFIED: INR 109,450, 8 checks passed  plan_id=PLAN-776d1c suppliers=3 concentration=0.5357 approvals=["plant_manager"]
+03:26:55.756  SYSTEM      INC-af7428 · AuditAgent            ledger #9: plan_compiled  actor=CouncilChair category=planning hash=0xb6c0ffc7ef
+03:26:55.761  PLAN        INC-af7428 · FeasibilityValidator  hybrid plan CERTIFIED: INR 97,000, 8 checks passed  plan_id=PLAN-85976c suppliers=2 concentration=0.7042 approvals=[]
+03:26:55.766  SYSTEM      INC-af7428 · AuditAgent            ledger #10: plan_compiled  actor=CouncilChair category=planning hash=0xe062fc4854
+03:26:55.767  PLAN        INC-af7428 · CouncilChair          council complete: 4 of 4 plans certified feasible  certified=[{"planner": "cost", "cost": 87980.0, "suppliers": 2, "approvals": []}, {"planner": "continuity", "cost": 188800.0, "suppliers": 3, "approvals": ["procurement_manager"]}, {"planner": "supplier_risk", "cost": 109450.0, "suppliers": 3, "approvals": ["plant_manager"]}, {"planner": "hybrid", "cost": 97000.0, "suppliers": 2, "approvals": []}] rejected=[]
+03:26:55.771  TOOL        INC-af7428 · inventory.read        read stock for COMP-104  component_id=COMP-104 readings=2
+03:26:56.831  LLM         INC-af7428 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:56.836  AGENT       INC-af7428 · AssumptionMiner       cost plan: 6 assumptions (2 structural, 4 mined)  plan_id=PLAN-b2825d high_criticality=5 dropped=[]
+03:26:57.690  LLM         INC-af7428 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:57.695  AGENT       INC-af7428 · AssumptionMiner       continuity plan: 8 assumptions (4 structural, 4 mined)  plan_id=PLAN-779844 high_criticality=6 dropped=[]
+03:26:58.856  LLM         INC-af7428 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:26:58.863  AGENT       INC-af7428 · AssumptionMiner       supplier_risk plan: 9 assumptions (5 structural, 4 mined)  plan_id=PLAN-776d1c high_criticality=8 dropped=[]
+03:27:00.124  LLM         INC-af7428 · AssumptionMiner       gpt-oss-120b returned MinedAssumptions  model=gpt-oss-120b fields=1
+03:27:00.129  AGENT       INC-af7428 · AssumptionMiner       hybrid plan: 6 assumptions (2 structural, 4 mined)  plan_id=PLAN-85976c high_criticality=4 dropped=[]
+03:27:00.132  SIMULATION  INC-af7428 · AssumptionMiner       extracting assumptions from 4 plans
+03:27:02.490  LLM         INC-af7428 · RedTeamAgent          gpt-oss-120b returned RedTeamOutput  model=gpt-oss-120b fields=1
+03:27:02.496  SCENARIO    INC-af7428 · ScenarioValidator     scenario set frozen: 49 accepted, 9 rejected  types=["approval_delayed", "demand_spike", "expedite_unavailable", "inventory_corrected_down", "production_priority_changed", "quality_cert_rejected", "route_unavailable", "supplier_delay_extended", "supplier_quantity_reduced", "supplier_withdraws_quote", "tracking_contradiction"] rejections=[{"type": "tracking_contradiction", "reason": "'tracking_contradiction' cannot affect an assumption abou...
+03:27:02.510  SYSTEM      INC-af7428 · AuditAgent            ledger #11: scenario_set_frozen  actor=RedTeamAgent category=tournament hash=0x6250cffc8d
+03:27:02.621  SIMULATION  INC-af7428 · SimulationController  digital twin complete: 600 runs, 74 survived  plans=4 scenarios=49 trials_per_pair=3 survival_rate=0.1233
+03:27:02.622  SIMULATION  INC-af7428 · SimulationController  4 plans x 49 scenarios x 3 trials
+03:27:02.623  SIMULATION  INC-af7428 · OutcomeAnalyst        scored 4 plans across 600 simulation runs  PLAN-b2825d={"base": 44.07, "survival": "11%", "penalty": -26.6, "final": 17.47} PLAN-779844={"base": 72.16, "survival": "19%", "penalty": -24.4, "final": 47.76} PLAN-776d1c={"base": 44.56, "survival": "8%", "penalty": -27.6, "final": 16.96} PLAN-85976c={"base": 41.73, "survival": "11%", "penalty": -26.6, "final": 15.13}
+03:27:02.624  SIMULATION  INC-af7428 · JudgeAgent            cost plan excluded: survives only 11% of futures  minimum=0.15 final_score=17.47
+03:27:02.625  SIMULATION  INC-af7428 · JudgeAgent            supplier_risk plan excluded: survives only 8% of futures  minimum=0.15 final_score=16.96
+03:27:02.626  SIMULATION  INC-af7428 · JudgeAgent            hybrid plan excluded: survives only 11% of futures  minimum=0.15 final_score=15.13
+03:27:03.183  LLM         INC-af7428 · ExplanationAgent      gpt-oss-120b returned PlanComparison  model=gpt-oss-120b fields=4
+03:27:03.237  SYSTEM      INC-af7428 · AuditAgent            ledger #12: plan_selected  actor=JudgeAgent category=tournament hash=0x6649a1854a
+03:27:03.244  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 5  severity=critical status=awaiting_approval
+03:27:03.246  SIMULATION  INC-af7428 · JudgeAgent            TOURNAMENT COMPLETE — continuity plan selected  runs=600 duration_ms=7414 ranking=["continuity=47.8", "cost=17.5", "supplier_risk=17.0", "hybrid=15.1"]
+03:27:03.249  POLICY      INC-af7428 · PolicyAgent           gate verdict: APPROVAL_REQUIRED  plan_id=PLAN-779844 rules_fired=["APPROVE-SPEND", "APPROVE-FRAGILE"] roles=["operations_manager", "procurement_manager"] blocked=[]
+03:27:03.253  SYSTEM      INC-af7428 · AuditAgent            ledger #13: policy_evaluated  actor=PolicyAgent category=policy hash=0x1636fa004b
+03:27:03.916  LLM         INC-af7428 · ApprovalAgent         gpt-oss-120b returned BriefNarrative  model=gpt-oss-120b fields=5
+03:27:03.939  SYSTEM      INC-af7428 · AuditAgent            ledger #14: approval_requested  actor=ApprovalAgent category=approval hash=0x3b57d7d46d
+03:27:03.941  APPROVAL    INC-af7428 · ApprovalAgent         decision brief BRF-bc167c awaiting operations_manager, procurement_manager  cost=188800.0 deadline_hours=4.0 alternatives=3
+03:27:03.951  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 6  severity=critical status=awaiting_approval
+03:27:29.133  SYSTEM      INC-af7428 · AuditAgent            ledger #15: approval_request_cheaper  actor=human:mayankbadalia874@gmail.com category=approval hash=0x3ecd4057fd
+03:27:29.135  APPROVAL    INC-af7428 · ApprovalAgent         mayankbadalia874@gmail.com recorded: REQUEST_CHEAPER  brief_id=BRF-bc167c may_execute=false reopen_council=true
+03:27:29.144  SYSTEM      INC-af7428 · IncidentRepository    incident saved at version 7  severity=critical status=replanning
+03:27:29.145  APPROVAL    INC-af7428 · ReplanningAgent       approver asked for a revised plan — reopening the council with an added constraint  constraint=minimise cost; the previous plan was rejected as too expensive
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+07:31:36.341  SYSTEM      db                                 schema ready  tables=25
+07:31:36.599  GRAPH       DependencyGraph                    constraints ensured
+07:31:36.618  GRAPH       DependencyGraph                    rebuilding dependency graph  capabilities=60 suppliers=10 components=20 purchase_orders=20 production_orders=5
+07:31:36.619  SYSTEM      EventHub                           live event relay started
+07:31:36.619  SYSTEM      API                                TwinCouncil API ready on port 8000  log_file=/Users/mayankbadalia/TwinCouncil/artifacts/logs/run-20260823-073136-26493.jsonl llm=true
