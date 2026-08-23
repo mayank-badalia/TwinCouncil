@@ -123,17 +123,45 @@ function KindIcon({ kind }: { kind: string }) {
  * Polling and the event stream are combined here rather than inside the canvas
  * so the timeline, the header counters and the inspector all read one truth.
  */
-export function usePipeline(incidentId: string | null, events: LiveEvent[]) {
+export function usePipeline(
+  incidentId: string | null, events: LiveEvent[], authenticated: boolean,
+) {
   const [raw, setRaw] = useState<RawNode[]>([]);
   const [states, setStates] = useState<Record<string, NodeState>>({});
   const [phase, setPhase] = useState<string | null>(null);
 
+  /**
+   * Load the agent graph.
+   *
+   * Gated on `authenticated` and retried on failure, because hooks run before
+   * the early return that shows the login form: on a browser with no saved
+   * session this fired once, unauthenticated, took a 401 and left the canvas
+   * permanently empty — signing in did not re-run it. Every local test had a
+   * token in storage already, so the fresh-login path was never exercised.
+   */
   useEffect(() => {
-    api.pipeline().then((p) => setRaw(p.nodes ?? [])).catch(() => setRaw([]));
-  }, []);
+    if (!authenticated) { setRaw([]); return; }
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const load = async () => {
+      try {
+        const p = await api.pipeline();
+        if (!cancelled) setRaw(p.nodes ?? []);
+      } catch {
+        // The backend may still be waking, or the tunnel may have rotated.
+        if (!cancelled) timer = window.setTimeout(load, 3000);
+      }
+    };
+
+    load();
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [authenticated]);
 
   const refresh = useCallback(async () => {
-    if (!incidentId) { setStates({}); setPhase(null); return; }
+    // Also gated: without this the login screen polls the API every two
+    // seconds purely to collect 401s.
+    if (!authenticated || !incidentId) { setStates({}); setPhase(null); return; }
     try {
       const r = await api.pipelineNodes(incidentId);
       setStates(r.states ?? {});
@@ -141,7 +169,7 @@ export function usePipeline(incidentId: string | null, events: LiveEvent[]) {
     } catch {
       setStates({}); setPhase(null);
     }
-  }, [incidentId]);
+  }, [authenticated, incidentId]);
 
   useEffect(() => {
     refresh();

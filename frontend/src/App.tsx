@@ -102,7 +102,7 @@ export function App() {
   const buffer = useRef<LiveEvent[]>([]);
   const startedAt = useRef<number | null>(null);
 
-  const pipeline = usePipeline(selectedIncident, events);
+  const pipeline = usePipeline(selectedIncident, events, Boolean(session));
   const { nodes, byId, edges, states, phase, statusOf, counts } = pipeline;
 
   useEffect(() => {
